@@ -1,0 +1,8 @@
+{
+  "productionBranch": "main-dev",
+  "archivePrefixes": ["archive/"],
+  "independentBranches": ["feat-integration", "feat-integration-test"],
+  "minimumFreeGb": 15,
+  "pnpmLockMode": "frozen-lockfile",
+  "taskCommandTimeoutSeconds": 7200
+}

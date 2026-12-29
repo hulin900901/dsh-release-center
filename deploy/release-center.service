@@ -1,0 +1,26 @@
+[Unit]
+Description=Release Center
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=releasecenter
+Group=releasecenter
+WorkingDirectory=/mnt/bd/data/release-center/app/backend
+EnvironmentFile=/mnt/bd/data/release-center/config/service.env
+Environment=PATH=/mnt/bd/data/release-center/tools/node-v20.19.0-linux-x64/bin:/usr/local/bin:/usr/bin:/bin
+Environment=HOME=/mnt/bd/data/release-center/home
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/mnt/bd/data/release-center/app/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 18081 --workers 1
+Restart=always
+RestartSec=5
+TimeoutStopSec=25
+LimitNOFILE=65535
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

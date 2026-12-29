@@ -1,0 +1,111 @@
+{
+  "name": "release-center",
+  "version": "1.0.0",
+  "description": "Local build center for Maven/pnpm frontend and backend projects (configurable paths, cross-platform).",
+  "description_i18n": {
+    "en": "Local build center for Maven/pnpm frontend and backend projects. Bundled FastAPI server and MCP tools for workspace inspection, build preview, Maven module builds, cross-platform frontend scripts, logs, cancel, and artifacts.",
+    "zh-CN": "面向前后端工程的本地构建工具。内置打包服务与 MCP 工具，支持工作区检查、命令预演、指定模块构建、跨平台前端脚本、日志、取消与产物管理，路径与 JDK/Maven 参数可配置。"
+  },
+  "license": "MIT",
+  "keywords": [
+    "build",
+    "maven",
+    "app-module",
+    "local",
+    "mcp"
+  ],
+  "skills": "skills",
+  "mcpServers": {
+    "release-center": {
+      "type": "stdio",
+      "command": "${user_config.python_bin}",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/plugin/mcp_server.py"
+      ],
+      "env": {
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "RC_WORKSPACE_DIR": "${user_config.workspace_dir}",
+        "RC_DEFAULT_BRANCH": "${user_config.default_branch}",
+        "RC_MAVEN_REPO": "${user_config.maven_repo}",
+        "RC_JAVA_HOME": "${user_config.java_home}",
+        "RC_MAVEN_EXTRA_ARGS": "${user_config.maven_extra_args}",
+        "RC_DATA_DIR": "${user_config.data_dir}",
+        "RC_PORT": "${user_config.port}",
+        "RC_PYTHON_BIN": "${user_config.python_bin}",
+        "RC_FRONTEND_PM": "${user_config.frontend_pm}",
+        "RC_MAVEN_BIN": "${user_config.maven_bin}",
+        "RC_WEB_ENABLED": "${user_config.web_enabled}"
+      },
+      "timeoutMs": 120000
+    }
+  },
+  "userConfig": {
+    "python_bin": {
+      "type": "string",
+      "default": "python",
+      "title": "Python executable",
+      "description": "Python 3 command or absolute path with fastapi, uvicorn, pydantic installed (macOS/Linux often python3)."
+    },
+    "workspace_dir": {
+      "type": "string",
+      "default": "",
+      "title": "Default workspace directory",
+      "description": "Directory containing frontend and backend project folders. Can also be given per tool call."
+    },
+    "default_branch": {
+      "type": "string",
+      "default": "feat-integration-test",
+      "title": "Default build branch",
+      "description": "Branch used when build call omits backend_branch / frontend_branch."
+    },
+    "maven_repo": {
+      "type": "string",
+      "default": "",
+      "title": "Maven local repository",
+      "description": "Path for -Dmaven.repo.local. Empty means auto-detect."
+    },
+    "java_home": {
+      "type": "string",
+      "default": "",
+      "title": "JDK JAVA_HOME",
+      "description": "JDK root directory for Maven builds."
+    },
+    "maven_extra_args": {
+      "type": "string",
+      "default": "",
+      "title": "Extra Maven arguments",
+      "description": "Space-separated extra args, e.g. -o -llr -T 4 (JSON array string also supported)."
+    },
+    "data_dir": {
+      "type": "string",
+      "default": "",
+      "title": "Build data and artifacts directory",
+      "description": "Root for SQLite, logs, and artifacts. Defaults to ~/.release-center-plugin/data."
+    },
+    "port": {
+      "type": "string",
+      "default": "18765",
+      "title": "Local service port",
+      "description": "Internal HTTP port for local service communication (default 18765, auto-increments if busy)."
+    },
+    "frontend_pm": {
+      "type": "string",
+      "default": "auto",
+      "title": "Frontend package manager",
+      "description": "auto, pnpm, or npm."
+    },
+    "maven_bin": {
+      "type": "string",
+      "default": "mvn",
+      "title": "Maven executable",
+      "description": "Maven command or absolute path (auto-resolves mvn.cmd on Windows)."
+    },
+    "web_enabled": {
+      "type": "boolean",
+      "default": true,
+      "title": "Enable browser web console",
+      "description": "Enable the full browser web console served on the internal port. DSH panel and tools keep working when disabled."
+    }
+  }
+}

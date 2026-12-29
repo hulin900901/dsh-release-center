@@ -1,0 +1,68 @@
+/* Release Center unified web panel theme: maps DSH design tokens to the RC palette. */
+:root {
+  --rc-bg: #f5f6f7;
+  --rc-surface: #ffffff;
+  --rc-surface-subtle: #f8f9fa;
+  --rc-surface-hover: #f2f4f5;
+  --rc-border: #e3e5e9;
+  --rc-border-strong: #cfd4dc;
+  --rc-ink: #181c23;
+  --rc-ink-secondary: #3b424d;
+  --rc-muted: #5f6673;
+  --rc-accent: #0f6f5c;
+  --rc-accent-hover: #0a5b4b;
+  --rc-accent-soft: #eaf4f1;
+  --rc-danger: #b42318;
+  --rc-warning: #9f4807;
+  --rc-font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --rc-font-mono: "SFMono-Regular", "JetBrains Mono", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --dsw-alias-bg-base: #f5f6f7;
+  --dsw-alias-bg-layer-1: #ffffff;
+  --dsw-alias-bg-layer-2: #f2f4f6;
+  --dsw-alias-bg-layer-3: #ffffff;
+  --dsw-alias-card-fill: #ffffff;
+  --dsw-alias-border-l1: #eef0f2;
+  --dsw-alias-border-l2: #e3e5e9;
+  --dsw-alias-border-l3: #cfd4dc;
+  --dsw-alias-label-primary: #181c23;
+  --dsw-alias-label-primary-foreground: #ffffff;
+  --dsw-alias-label-secondary: #3b424d;
+  --dsw-alias-label-tertiary: #5f6673;
+  --dsw-alias-brand-primary: #0f6f5c;
+  --dsw-alias-button-primary-fill: #0f6f5c;
+  --dsw-alias-interactive-bg-hover: #ecf3f1;
+  --dsw-alias-button-tool-bar-fill: #ffffff;
+  --dsw-alias-button-tool-bar-hover: #f2f4f5;
+  --dsw-alias-button-floating-fill: #ffffff;
+  --dsw-alias-state-error-primary: #b42318;
+  --dsw-alias-state-success-primary: #12714d;
+  --dsw-alias-state-warn-primary: #b54708;
+  --dsw-alias-state-warn-label: #9f4807;
+  --dsw-alias-bg-mask-1: rgba(20, 28, 36, 0.12);
+  --dsw-alias-bg-mask-2: rgba(20, 28, 36, 0.28);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--rc-bg);
+  color: var(--rc-ink);
+  font-family: var(--rc-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+#app { height: 100vh; width: 100%; min-height: 0; }
+.rc-root { min-height: 0; }
+.rc-root button, .rc-root input, .rc-root select, .rc-root textarea { font-family: inherit; }
+.rc-root button { cursor: pointer; }
+.rc-root button:disabled { cursor: not-allowed; }
+.rc-root :focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+.rc-root ::-webkit-scrollbar { width: 8px; height: 8px; }
+.rc-root ::-webkit-scrollbar-thumb { background: var(--dsw-alias-border-l2); border-radius: 8px; }
+.rc-root code, .rc-root pre, .rc-root .rc-term-body { font-family: var(--rc-font-mono); }
+
+@media (max-width: 760px) {
+  .rc-header { padding-left: 12px !important; padding-right: 12px !important; }
+  .rc-body { padding-left: 10px !important; padding-right: 10px !important; }
+}

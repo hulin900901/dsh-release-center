@@ -1,0 +1,494 @@
+[
+  {
+    "name": "rc_git_log",
+    "description": "只读查询本地 Git 仓库提交历史（支持分支/提交、全分支、作者、关键字与文件路径过滤），返回 SHA、作者、时间、标题与引用标签。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "repo_path": {
+          "type": "string",
+          "description": "仓库目录（与 repo_id 二选一）"
+        },
+        "repo_id": {
+          "type": "string",
+          "enum": [
+            "backend",
+            "frontend"
+          ],
+          "description": "使用打包仓库后端/前端（结合 workspace_dir）"
+        },
+        "workspace_dir": {
+          "type": "string",
+          "description": "工作区目录"
+        },
+        "rev": {
+          "type": "string",
+          "description": "分支名或提交哈希，默认当前 HEAD"
+        },
+        "all_branches": {
+          "type": "boolean",
+          "description": "查询所有本地与远程分支历史"
+        },
+        "text": {
+          "type": "string",
+          "description": "按提交标题或哈希关键字过滤"
+        },
+        "author": {
+          "type": "string",
+          "description": "按作者过滤"
+        },
+        "path": {
+          "type": "string",
+          "description": "按仓库内文件路径过滤"
+        },
+        "limit": {
+          "type": "integer",
+          "description": "返回条数，默认 30，最大 200"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "rc_git_branches",
+    "description": "只读列出本地 Git 仓库的本地分支、远程分支与标签，包含当前分支标记与上游跟踪信息。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "repo_path": {
+          "type": "string"
+        },
+        "repo_id": {
+          "type": "string",
+          "enum": [
+            "backend",
+            "frontend"
+          ]
+        },
+        "workspace_dir": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "rc_git_commit_detail",
+    "description": "只读查看指定提交的元信息（作者、时间、完整说明）与文件变更统计。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "repo_path": {
+          "type": "string"
+        },
+        "repo_id": {
+          "type": "string",
+          "enum": [
+            "backend",
+            "frontend"
+          ]
+        },
+        "workspace_dir": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string",
+          "description": "提交哈希"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "hash"
+      ]
+    }
+  },
+  {
+    "name": "rc_git_diff",
+    "description": "只读查看指定提交、工作区或暂存区的代码 diff 补丁（支持指定单个文件路径）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "repo_path": {
+          "type": "string"
+        },
+        "repo_id": {
+          "type": "string",
+          "enum": [
+            "backend",
+            "frontend"
+          ]
+        },
+        "workspace_dir": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string",
+          "description": "提交哈希（留空看工作区 diff）"
+        },
+        "path": {
+          "type": "string",
+          "description": "仓库内文件路径"
+        },
+        "staged": {
+          "type": "boolean",
+          "description": "true 查看已暂存改动"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "rc_config_get",
+    "description": "查看打包中心当前生效的所有可配置项（工作区目录、数据/产物目录、Maven 仓库、JDK、工具路径、默认分支、端口等）及配置文件路径。直接在插件/对话中查看配置，无需打开网页。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "rc_config_set",
+    "description": "直接修改打包中心配置并保存到用户配置文件（无需打开网页、不手改 JSON）。传入 values 对象，可修改键：workspace_dir, data_dir, default_branch, maven_repo, maven_extra_args, java_home, maven_jvm_opts, maven_bin, pnpm_bin, npm_bin, use_maven_settings, maven_test_skip, web_enabled, frontend_pm, frontend_build_script, frontend_prod_script, backend_dir_name, frontend_dir_name, port, python_bin。若打包相关参数变化且无正在执行的任务，会自动重启本地打包服务使其立即生效。仅改端口时服务重启后会用新端口（旧端口释放）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "values": {
+          "type": "object",
+          "description": "要修改的配置键值对（只传需要改的键）"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "rc_service_status",
+    "description": "检查打包中心本地服务状态、内部端口、当前生效的可配置路径（工作区、Maven 仓库、JDK、工具路径等）与最近构建（插件内直接查看，无需打开网页）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "rc_workspace_inspect",
+    "description": "检查本地工程目录：前后端目录是否存在、当前 Git 分支、HEAD、是否有未提交改动、前端 node_modules 是否已安装。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspace_dir": {
+          "type": "string",
+          "description": "工作区目录，省略用默认配置"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "rc_repos",
+    "description": "列出打包中心已配置的前后端仓库、可选模块（id/reactor 映射）以及分支策略（生产分支、独立分支、归档前缀、磁盘阈值）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "rc_branches",
+    "description": "查询远端/本地仓库的分支与最新提交（带分支策略标签）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "repo_id": {
+          "type": "string",
+          "enum": [
+            "backend",
+            "frontend"
+          ],
+          "description": "仓库标识"
+        },
+        "workspace_dir": {
+          "type": "string",
+          "description": "可选本地工作区目录"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "repo_id"
+      ]
+    }
+  },
+  {
+    "name": "rc_preview",
+    "description": "预演构建（不执行 Maven/pnpm）：返回计划、锁定 commit SHA 与完整命令行预览。打包前建议先预览确认分支与命令。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspace_dir": {
+          "type": "string",
+          "description": "本地工程所在目录（其下为前后端工程目录）。省略时使用插件配置的 workspace_dir。"
+        },
+        "environment": {
+          "type": "string",
+          "enum": [
+            "test",
+            "prod"
+          ],
+          "description": "打包环境：test=测试打包，prod=生产打包（prod 仅允许生产分支）。默认 test。"
+        },
+        "note": {
+          "type": "string",
+          "description": "本次构建备注说明"
+        },
+        "backend_enabled": {
+          "type": "boolean",
+          "description": "是否打包后端，默认 true"
+        },
+        "backend_branch": {
+          "type": "string",
+          "description": "后端分支名，默认取插件 default_branch（如 feat-integration-test 或 main-dev，需按团队约定确认）"
+        },
+        "backend_modules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "后端模块：模块 id（如 gateway、app-module）或 reactor 路径前缀，自动去重合并；省略则打全部模块"
+        },
+        "backend_expected_sha": {
+          "type": "string",
+          "description": "可选：锁定后端远程提交 SHA。若远程已变化则拒绝构建（409）"
+        },
+        "frontend_enabled": {
+          "type": "boolean",
+          "description": "是否打包前端，默认 false（只打改动涉及的一端）"
+        },
+        "frontend_branch": {
+          "type": "string",
+          "description": "前端分支名，默认取插件 default_branch"
+        },
+        "frontend_expected_sha": {
+          "type": "string",
+          "description": "可选：锁定前端远程提交 SHA"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "rc_build",
+    "description": "创建异步构建任务。默认立即返回 task_id（不阻塞），随后用 rc_wait / rc_build_status / rc_logs 查询。注意：本地模式下若目标分支等于当前分支，会包含本地未提交改动；切分支时若有未提交改动会保护现场并报错（409）。归档分支与策略禁止分支会被拒绝。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspace_dir": {
+          "type": "string",
+          "description": "本地工程所在目录（其下为前后端工程目录）。省略时使用插件配置的 workspace_dir。"
+        },
+        "environment": {
+          "type": "string",
+          "enum": [
+            "test",
+            "prod"
+          ],
+          "description": "打包环境：test=测试打包，prod=生产打包（prod 仅允许生产分支）。默认 test。"
+        },
+        "note": {
+          "type": "string",
+          "description": "本次构建备注说明"
+        },
+        "backend_enabled": {
+          "type": "boolean",
+          "description": "是否打包后端，默认 true"
+        },
+        "backend_branch": {
+          "type": "string",
+          "description": "后端分支名，默认取插件 default_branch（如 feat-integration-test 或 main-dev，需按团队约定确认）"
+        },
+        "backend_modules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "后端模块：模块 id（如 gateway、app-module）或 reactor 路径前缀，自动去重合并；省略则打全部模块"
+        },
+        "backend_expected_sha": {
+          "type": "string",
+          "description": "可选：锁定后端远程提交 SHA。若远程已变化则拒绝构建（409）"
+        },
+        "frontend_enabled": {
+          "type": "boolean",
+          "description": "是否打包前端，默认 false（只打改动涉及的一端）"
+        },
+        "frontend_branch": {
+          "type": "string",
+          "description": "前端分支名，默认取插件 default_branch"
+        },
+        "frontend_expected_sha": {
+          "type": "string",
+          "description": "可选：锁定前端远程提交 SHA"
+        },
+        "wait": {
+          "type": "boolean",
+          "description": "是否在本次调用内等待完成，默认 false"
+        },
+        "wait_timeout_seconds": {
+          "type": "integer",
+          "description": "wait=true 时最长等待秒数，默认 600"
+        },
+        "log_tail_chars": {
+          "type": "integer",
+          "description": "完成或超时时附带日志尾部字符数，默认 3000"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "rc_wait",
+    "description": "等待指定构建任务进入终态（success/failed/cancelled），超时则返回当前进度。若宿主 MCP 工具超时较短（如 Codex 默认 60s），把 timeout_seconds 设为 30~45 并循环调用。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "description": "构建任务 ID"
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "description": "最长等待秒数，默认 45"
+        },
+        "poll_interval_seconds": {
+          "type": "integer",
+          "description": "轮询间隔秒数，默认 4"
+        },
+        "log_tail_chars": {
+          "type": "integer",
+          "description": "日志尾部字符数，默认 3000"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "task_id"
+      ]
+    }
+  },
+  {
+    "name": "rc_builds",
+    "description": "列出最近的构建任务及状态（含 is_latest_success/can_delete/delete_block_reason；保留最近一次成功构建，失败/已取消的已结束任务可删除，进行中的任务保留）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "description": "返回条数，默认 10"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "rc_build_status",
+    "description": "查询单个构建任务状态、错误信息、产物路径与下载条目，可选附带日志尾部。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "description": "构建任务 ID"
+        },
+        "log_tail_chars": {
+          "type": "integer",
+          "description": "附带日志尾部字符数，默认 0"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "task_id"
+      ]
+    }
+  },
+  {
+    "name": "rc_logs",
+    "description": "读取构建日志尾部（按字节数）或从指定字节 offset 增量读取（用于长构建进度跟踪）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "description": "构建任务 ID"
+        },
+        "tail_bytes": {
+          "type": "integer",
+          "description": "读取末尾字节数，默认 32768"
+        },
+        "offset": {
+          "type": "integer",
+          "description": "可选：从该字节偏移量继续读取"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "task_id"
+      ]
+    }
+  },
+  {
+    "name": "rc_cancel",
+    "description": "取消正在运行的构建任务并终止其 Maven/pnpm 子进程。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "description": "构建任务 ID"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "task_id"
+      ]
+    }
+  },
+  {
+    "name": "rc_open_artifacts",
+    "description": "在本机文件管理器中打开构建产物目录（folder）或定位完整物料压缩包（bundle）。仅本机桌面环境可用。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "description": "构建任务 ID"
+        },
+        "target": {
+          "type": "string",
+          "enum": [
+            "folder",
+            "bundle"
+          ],
+          "description": "打开目标，默认 folder"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "task_id"
+      ]
+    }
+  },
+  {
+    "name": "rc_delete_build",
+    "description": "删除历史构建记录及其产物目录（含日志、JAR、物料包等，不可恢复）。保留最近一次成功构建；失败或已取消的已结束任务可删除；排队、运行、取消中的任务必须保留，不能删除。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "description": "历史构建任务 ID（可在 rc_builds 查看）"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "task_id"
+      ]
+    }
+  }
+]

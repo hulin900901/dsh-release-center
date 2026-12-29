@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Release Center",
+    "description": "Local build center plugin for app-module projects. Adds a native Build Center tab beside Chat with visual path/JDK/Maven configuration, branch & module selection, build preview, live logs, cancel and artifact paths — all inside DSH without opening any web page. Internal port defaults to 18765."
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "default_workspace_dir": "D:/workspace/demo",
+  "maven_bin": "mvn",
+  "npm_bin": "npm",
+  "pnpm_bin": "pnpm",
+  "maven_repo": "D:/Users/hulin/.m2/repository",
+  "maven_extra_args": [
+    "-o",
+    "-llr",
+    "-T",
+    "4"
+  ],
+  "maven_jvm_opts": "-Xmx1536m",
+  "use_maven_settings": false,
+  "java_home": "D:/Users/hulin/.jdks/corretto-1.8.0_512",
+  "frontend_pm": "auto",
+  "frontend_build_script": "",
+  "frontend_prod_script": "",
+  "project_dir_names": {
+    "backend": "data-platform-server",
+    "frontend": "data-platform-ui-admin"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "release-center": {
+      "type": "stdio",
+      "command": "${user_config.python_bin}",
+      "args": [
+        "${ZCODE_PLUGIN_ROOT}/plugin/mcp_server.py"
+      ],
+      "env": {
+        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "RC_WORKSPACE_DIR": "${user_config.workspace_dir}",
+        "RC_DEFAULT_BRANCH": "${user_config.default_branch}",
+        "RC_MAVEN_REPO": "${user_config.maven_repo}",
+        "RC_JAVA_HOME": "${user_config.java_home}",
+        "RC_MAVEN_EXTRA_ARGS": "${user_config.maven_extra_args}",
+        "RC_DATA_DIR": "${user_config.data_dir}",
+        "RC_PORT": "${user_config.port}",
+        "RC_PYTHON_BIN": "${user_config.python_bin}",
+        "RC_FRONTEND_PM": "${user_config.frontend_pm}",
+        "RC_MAVEN_BIN": "${user_config.maven_bin}",
+        "RC_WEB_ENABLED": "${user_config.web_enabled}"
+      },
+      "timeoutMs": 120000
+    }
+  }
+}

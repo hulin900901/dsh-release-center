@@ -1,0 +1,13 @@
+{
+  "name": "release-center-local",
+  "version": 1,
+  "description": "Local marketplace for Release Center build plugin",
+  "plugins": [
+    {
+      "name": "release-center",
+      "version": "1.0.0",
+      "description": "前后端工程本地构建工具（MCP + Skill）",
+      "source": "."
+    }
+  ]
+}

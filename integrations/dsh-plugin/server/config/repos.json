@@ -1,0 +1,47 @@
+[
+  {
+    "id": "backend",
+    "name": "后端服务",
+    "url": "ssh://git@git.example.com/team/data-platform-server.git",
+    "defaultBranch": "main-dev",
+    "modules": [
+      {
+        "id": "gateway",
+        "label": "Gateway",
+        "reactor": "platform-gateway-2.0",
+        "artifactDir": "platform-gateway-2.0/target"
+      },
+      {
+        "id": "workflow",
+        "label": "Workflow Center",
+        "reactor": "platform-module-workflowcenter/platform-module-workflowcenter-api,platform-module-workflowcenter/platform-module-workflowcenter-biz",
+        "artifactDir": "platform-module-workflowcenter/platform-module-workflowcenter-biz/target"
+      },
+      {
+        "id": "usercenter",
+        "label": "User Center",
+        "reactor": "platform-module-usercenter/platform-module-usercenter-api,platform-module-usercenter/platform-module-usercenter-biz",
+        "artifactDir": "platform-module-usercenter/platform-module-usercenter-biz/target"
+      },
+      {
+        "id": "systemcenter",
+        "label": "System Center",
+        "reactor": "platform-module-systemcenter/platform-module-systemcenter-api,platform-module-systemcenter/platform-module-systemcenter-biz",
+        "artifactDir": "platform-module-systemcenter/platform-module-systemcenter-biz/target"
+      },
+      {
+        "id": "app-module",
+        "label": "App Module",
+        "reactor": "platform-module-app-module/platform-module-app-module-api,platform-module-app-module/platform-module-app-module-biz",
+        "artifactDir": "platform-module-app-module/platform-module-app-module-biz/target"
+      }
+    ]
+  },
+  {
+    "id": "frontend",
+    "name": "前端管理台",
+    "url": "ssh://git@git.example.com/team/data-platform-ui-admin.git",
+    "defaultBranch": "main-dev",
+    "modules": []
+  }
+]
