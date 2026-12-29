@@ -296,9 +296,9 @@ function createRuntime(rowConfig, gitWorkspace) {
     return result.length ? result : null;
   }
 
-  function buildBody(args) {
+  function buildBody(args, sessionWs) {
     const cfg = resolveEffectiveConfig(rowConfig);
-    const ws = args.workspace_dir !== undefined ? args.workspace_dir : (cfg.workspaceDir || "");
+    const ws = args.workspace_dir !== undefined ? args.workspace_dir : (sessionWs || cfg.workspaceDir || "");
     let backendEnabled = args.backend_enabled !== undefined ? !!args.backend_enabled : true;
     let frontendEnabled = args.frontend_enabled !== undefined ? !!args.frontend_enabled : false;
     const b = (args.backend && typeof args.backend === "object") ? args.backend : {};
@@ -400,6 +400,13 @@ function createRuntime(rowConfig, gitWorkspace) {
 
   async function executeTool(name, args = {}, exec = {}) {
     const signal = exec.signal;
+    // Prefer the current DSH session working directory (per-project), falling back to configured default.
+    const sessionWs = String(
+      (exec && (exec.cwd
+        || (exec.session && (exec.session.cwd || exec.session.workspaceDir || exec.session.workspace))
+        || exec.workspaceDir
+        || (exec.env && (exec.env.RC_SESSION_CWD || exec.env.PWD)))) || ""
+    ).trim();
     if (name === "rc_service_status") {
       const cfg = resolveEffectiveConfig(rowConfig);
       const srv = await ensureServer();
@@ -411,20 +418,20 @@ function createRuntime(rowConfig, gitWorkspace) {
     const cfg = resolveEffectiveConfig(rowConfig);
     switch (name) {
       case "rc_workspace_inspect": {
-        const ws = args.workspace_dir !== undefined ? args.workspace_dir : (cfg.workspaceDir || "");
+        const ws = args.workspace_dir !== undefined ? args.workspace_dir : (sessionWs || cfg.workspaceDir || "");
         return api("GET", "/api/workspace/inspect", { query: { path: ws }, signal });
       }
       case "rc_repos": {
         const reposRaw = loadReposConfig(cfg);
         const policy = readJsonSafe(path.join(cfg.configDir, "branch-policy.json"), {});
-        return { repos: reposRaw.map(r => ({ id: r.id, name: r.name, url: r.url, default_branch: r.defaultBranch, modules: (r.modules || []).map(m => ({ id: m.id, label: m.label, reactor: m.reactor, artifact_dir: m.artifactDir })) })), branch_policy: policy, default_workspace_dir: cfg.workspaceDir || "" };
+        return { repos: reposRaw.map(r => ({ id: r.id, name: r.name, url: r.url, default_branch: r.defaultBranch, modules: (r.modules || []).map(m => ({ id: m.id, label: m.label, reactor: m.reactor, artifact_dir: m.artifactDir })) })), branch_policy: policy, default_workspace_dir: sessionWs || cfg.workspaceDir || "" };
       }
       case "rc_branches":
-        return api("GET", `/api/repos/${encodeURIComponent(args.repo_id || "backend")}/refs`, { query: { workspace_dir: args.workspace_dir !== undefined ? args.workspace_dir : (cfg.workspaceDir || "") }, signal });
+        return api("GET", `/api/repos/${encodeURIComponent(args.repo_id || "backend")}/refs`, { query: { workspace_dir: args.workspace_dir !== undefined ? args.workspace_dir : (sessionWs || cfg.workspaceDir || "") }, signal });
       case "rc_preview":
-        return api("POST", "/api/builds/preview", { body: buildBody(args), signal });
+        return api("POST", "/api/builds/preview", { body: buildBody(args, sessionWs), signal });
       case "rc_build": {
-        const created = await api("POST", "/api/builds", { body: buildBody(args), signal });
+        const created = await api("POST", "/api/builds", { body: buildBody(args, sessionWs), signal });
         if (args.wait) return waitTask(created.id, args.wait_timeout_seconds || 600, args.poll_interval_seconds || 5, args.log_tail_chars || 3000, signal);
         return summarizeTask(await api("GET", `/api/builds/${created.id}`, { signal }), 0, signal);
       }
@@ -472,7 +479,7 @@ function createRuntime(rowConfig, gitWorkspace) {
       case "rc_policy_set":
         return api("PUT", "/api/policy", { body: args.policy && typeof args.policy === "object" ? args.policy : args, signal });
       case "rc_project_repos": {
-        const ws = args.workspace_dir !== undefined ? args.workspace_dir : (cfg.workspaceDir || "");
+        const ws = args.workspace_dir !== undefined ? args.workspace_dir : (sessionWs || cfg.workspaceDir || "");
         const act = args.action || "get";
         if (act === "save") return api("PUT", "/api/workspace/profile", { body: { workspace_dir: ws, repos: Array.isArray(args.repos) ? args.repos : [] }, signal });
         if (act === "reset") return api("DELETE", "/api/workspace/profile", { query: { workspace_dir: ws }, signal });

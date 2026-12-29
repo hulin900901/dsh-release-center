@@ -176,15 +176,22 @@ def clear_override(settings: AppSettings, workspace_dir: str) -> bool:
 def resolve_repos(settings: AppSettings, workspace_dir: str = "") -> dict:
     """Resolve the effective repo list for a workspace (override > discovered > global)."""
     ws_raw = (workspace_dir or "").strip()
+    def _global_repos() -> list[dict]:
+        try:
+            data = json.loads((settings.config_dir / "repos.json").read_text(encoding="utf-8"))
+            return data if isinstance(data, list) else []
+        except Exception:
+            return []
+
     if not ws_raw:
-        return {"source": "config", "workspace_dir": "", "repos": settings.load_repos()}
+        return {"source": "config", "workspace_dir": "", "repos": _global_repos()}
     ov = load_override(settings, ws_raw)
     if ov:
         return {"source": "override", "workspace_dir": ov.get("workspace_dir", ws_raw), "repos": ov["repos"]}
     disc = discover_workspace(ws_raw)
     if disc["repos"]:
         return {"source": "discovered", "workspace_dir": disc["workspace_dir"], "repos": disc["repos"]}
-    return {"source": "config", "workspace_dir": ws_raw, "repos": settings.load_repos()}
+    return {"source": "config", "workspace_dir": ws_raw, "repos": _global_repos()}
 
 
 def repos_as_configs(resolved: dict) -> dict[str, RepoConfig]:

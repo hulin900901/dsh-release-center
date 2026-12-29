@@ -98,7 +98,7 @@
 
 ### [DSH]
 - 已安装目录插件：`integrations/dsh-plugin`（软链方式，文件改动后重启 DSH 即可加载最新 `index.js` 与设置表单）。
-- 换机器安装：解压 `dist/release-center-dsh-plugin-1.5.0.zip` 到任意目录（该 zip 已内置 `server/` 后端、前端 `dist` 与 `core.py`，**不依赖原源码目录**），然后在 DSH 的「插件」里添加本地目录，或在有权限的会话中执行：
+- 换机器安装：解压 `dist/release-center-dsh-plugin-1.5.1.zip` 到任意目录（该 zip 已内置 `server/` 后端、前端 `dist` 与 `core.py`，**不依赖原源码目录**），然后在 DSH 的「插件」里添加本地目录，或在有权限的会话中执行：
   `plugin_manager(action="install_bundle", target="<解压后的目录绝对路径>")`。
   （注意：`install_bundle` 接收的是**目录路径**而非 `.zip` 文件路径。）
 - 配置方式：可在「设置 → 插件 → 前后端系统构建中心」表单中填写（重启 DSH 加载 `Config` 后生效），或直接改 `~/.release-center-plugin/config.json`（工具调用实时读取，改路径类配置立即生效；Maven/JDK 等服务级参数在下次拉起服务时生效）。
@@ -108,7 +108,7 @@
   `python plugin/scripts/install.py --target zcode --workspace-dir D:/workspace/demo`
   脚本会自动备份 `~/.zcode/cli/config.json` 后写入 `mcp.servers.release-center`（自动使用当前 Python 绝对路径）并安装 `~/.zcode/skills/release-center/SKILL.md`。
   卸载：`python plugin/scripts/install.py --target zcode --uninstall`。
-- 方式 B（插件包形式）：将 `dist/release-center-mcp-plugin-1.5.0.zip` 解压后通过 Zcode 插件管理安装本地市场（内含 `marketplace.json` 与 `.zcode-plugin/plugin.json`，带可视化 `userConfig` 配置项）。
+- 方式 B（插件包形式）：将 `dist/release-center-mcp-plugin-1.5.1.zip` 解压后通过 Zcode 插件管理安装本地市场（内含 `marketplace.json` 与 `.zcode-plugin/plugin.json`，带可视化 `userConfig` 配置项）。
 
 ### Codex
 - 运行：

@@ -2,7 +2,7 @@
 
 [English](#english) | 简体中文
 
-![License](https://img.shields.io/badge/license-MIT-green) ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-blue) ![DSH](https://img.shields.io/badge/DeepSeek%20Harness-plugin-teal) ![i18n](https://img.shields.io/badge/i18n-%E4%B8%AD%E6%96%87%20%2F%20English-orange) ![Version](https://img.shields.io/badge/version-v1.5.0-purple)
+![License](https://img.shields.io/badge/license-MIT-green) ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-blue) ![DSH](https://img.shields.io/badge/DeepSeek%20Harness-plugin-teal) ![i18n](https://img.shields.io/badge/i18n-%E4%B8%AD%E6%96%87%20%2F%20English-orange) ![Version](https://img.shields.io/badge/version-v1.5.1-purple)
 
 **English below** · 面板支持中英文一键切换（面板右上角 EN / 中文 按钮，选择自动记住）。
 
@@ -128,7 +128,7 @@ dsh plugin add https://github.com/hulin900901/dsh-release-center
 
 **dsh-release-center** is a local build center for Maven/pnpm projects, shipped as a native DeepSeek Harness plugin. It provides a native panel (packaging workbench, JetBrains-style git workbench, tasks & live logs, visual settings) plus 19 `rc_*` conversational tools, and an optional browser console on `127.0.0.1:18765` that shares the exact same UI as the native panel.
 
-- **Version**: v1.5.0 — the panel ships with one-click **Chinese / English switching** (EN button in the panel header; the choice is remembered per browser).
+- **Version**: v1.5.1 — the panel ships with one-click **Chinese / English switching** (EN button in the panel header; the choice is remembered per browser).
 - **Install**: `dsh plugin add https://github.com/hulin900901/dsh-release-center` (requires Python 3.10+ with fastapi/uvicorn/pydantic; Maven/pnpm for builds)
 - **Highlights**: remote-branch pickers with policy labels, locked-SHA builds (409 on upstream drift), clean-worktree mode, live log streaming, artifact/bundle download, history deletion that always keeps the latest successful build and in-progress tasks, cross-platform command resolution (Windows `.cmd` / `build:win`, POSIX `build`), UTF-8/GBK-safe log decoding, and configurable merge-direction guards driven by branch-policy.json.
 - **Configuration**: everything is editable from the settings tab or via `rc_config_set` / `RC_*` env vars / `~/.release-center-plugin/config.json` — see the configuration table above (keys are identical for all three layers).

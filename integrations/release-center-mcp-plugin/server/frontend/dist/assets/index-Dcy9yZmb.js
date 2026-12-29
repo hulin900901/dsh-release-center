@@ -696,7 +696,8 @@ window.__ModuleLoader__.load({
         try {
           const res = await runTool("rc_project_repos", { action: "get", workspace_dir: ws || undefined });
           setProfile(res);
-          setRepos(JSON.parse(JSON.stringify(res.repos || [])));
+          const list = Array.isArray(res.repos) ? res.repos : Object.values(res.repos || {});
+          setRepos(JSON.parse(JSON.stringify(list)));
           if (!ws) setWsInput(res.workspace_dir || "");
         } catch (e) { setMsg(tRc("检索项目仓库失败：") + e.message); setMsgType("err"); }
         finally { setLoading(false); }
@@ -707,7 +708,7 @@ window.__ModuleLoader__.load({
         setSaving(true); setMsg("");
         try {
           const res = await runTool("rc_project_repos", { action: "save", workspace_dir: wsInput, repos });
-          setProfile(res); setRepos(JSON.parse(JSON.stringify(res.repos || [])));
+          setProfile(res); const l1 = Array.isArray(res.repos) ? res.repos : Object.values(res.repos || {}); setRepos(JSON.parse(JSON.stringify(l1)));
           setMsg("✓ " + tRc("已保存，仅对当前项目生效（切换项目自动重新检索）"));
           setMsgType("ok");
         } catch (e) { setMsg(tRc("保存失败：") + e.message); setMsgType("err"); }
@@ -718,7 +719,7 @@ window.__ModuleLoader__.load({
         setSaving(true); setMsg("");
         try {
           const res = await runTool("rc_project_repos", { action: "reset", workspace_dir: wsInput });
-          setProfile(res); setRepos(JSON.parse(JSON.stringify(res.repos || [])));
+          setProfile(res); const l2 = Array.isArray(res.repos) ? res.repos : Object.values(res.repos || {}); setRepos(JSON.parse(JSON.stringify(l2)));
           setMsg("✓ " + tRc("已恢复自动检索"));
           setMsgType("ok");
         } catch (e) { setMsg(tRc("重置失败：") + e.message); setMsgType("err"); }

@@ -21,7 +21,7 @@ if PLUGIN_DIR not in sys.path:
 import core  # noqa: E402
 
 SERVER_NAME = "release-center"
-SERVER_VERSION = "1.5.0"
+SERVER_VERSION = "1.5.1"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 
