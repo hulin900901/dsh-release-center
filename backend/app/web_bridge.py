@@ -681,6 +681,21 @@ class WebBridge:
         if name == "rc_policy_set":
             payload = args.get("policy") if isinstance(args.get("policy"), dict) else args
             return self.policy_set(payload)
+        if name == "rc_project_repos":
+            from . import project_profile
+            act = str(args.get("action") or "get")
+            ws = str(args.get("workspace_dir") or "").strip() or self.settings.default_workspace_dir
+            if act == "save":
+                payload = project_profile.save_override(self.settings, ws, args.get("repos") if isinstance(args.get("repos"), list) else [])
+                self.db.audit(self.settings.admin_username, "project.repos_save", {"workspace_dir": payload["workspace_dir"], "repos": len(payload["repos"])})
+                return {"ok": True, "source": "override", "workspace_dir": payload["workspace_dir"], "repos": payload["repos"]}
+            if act == "reset":
+                removed = project_profile.clear_override(self.settings, ws)
+                resolved = project_profile.resolve_repos(self.settings, ws)
+                self.db.audit(self.settings.admin_username, "project.repos_reset", {"workspace_dir": ws, "removed": removed})
+                return {"ok": True, "removed": removed, "source": resolved["source"], "repos": resolved["repos"]}
+            resolved = project_profile.resolve_repos(self.settings, ws)
+            return {"workspace_dir": resolved["workspace_dir"], "source": resolved["source"], "repos": resolved["repos"]}
         if name == "rc_service_status":
             return self._build_task_line(base_url)
         if name == "rc_repos":

@@ -1,6 +1,6 @@
 {
   "name": "release-center",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Local build center for Maven/pnpm frontend and backend projects (configurable paths, cross-platform).",
   "description_i18n": {
     "en": "Local build center for Maven/pnpm frontend and backend projects. Bundled FastAPI server and MCP tools for workspace inspection, build preview, Maven module builds, cross-platform frontend scripts, logs, cancel, and artifacts.",

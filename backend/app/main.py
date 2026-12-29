@@ -27,6 +27,7 @@ from .local_workspace import (
     try_resolve_project_dir,
 )
 from .planner import BuildPlanner
+from . import project_profile
 from .policies import PolicyService, normalize_policy
 from .schemas import BuildRequest, OpenArtifactRequest
 from .web_bridge import plugin_config_path, register_web_bridge
@@ -112,7 +113,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         except Exception as exc:
             logger.warning("Initial repository sync failed for %s: %s", repo_id, exc)
 
-    app = FastAPI(title="前后端系统构建中心", version="1.4.0", lifespan=lifespan)
+    app = FastAPI(title="前后端系统构建中心", version="1.5.0", lifespan=lifespan)
     app.state.settings = settings
     app.state.db = db
     app.state.git = git
@@ -160,6 +161,33 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
     @app.get("/api/workspace/inspect")
     def workspace_inspect(path: str):
         return inspect_workspace(path, settings.effective_project_dir_names)
+
+    @app.get("/api/workspace/profile")
+    def workspace_profile(workspace_dir: str = ""):
+        ws = (workspace_dir or "").strip() or settings.default_workspace_dir
+        resolved = project_profile.resolve_repos(settings, ws)
+        return {
+            "workspace_dir": resolved["workspace_dir"],
+            "source": resolved["source"],
+            "repos": resolved["repos"],
+        }
+
+    @app.put("/api/workspace/profile")
+    def save_workspace_profile(request: Request, body: dict):
+        if not isinstance(body, dict) or not isinstance(body.get("repos"), list):
+            raise AppError(400, "repos 必须是非空数组")
+        ws = (body.get("workspace_dir") or "").strip()
+        payload = project_profile.save_override(settings, ws, body["repos"])
+        db.audit(request.state.username, "project.repos_save", {"workspace_dir": payload["workspace_dir"], "repos": len(payload["repos"])})
+        return {"ok": True, "source": "override", "workspace_dir": payload["workspace_dir"], "repos": payload["repos"]}
+
+    @app.delete("/api/workspace/profile")
+    def reset_workspace_profile(request: Request, workspace_dir: str = ""):
+        ws = (workspace_dir or "").strip() or settings.default_workspace_dir
+        removed = project_profile.clear_override(settings, ws)
+        resolved = project_profile.resolve_repos(settings, ws)
+        db.audit(request.state.username, "project.repos_reset", {"workspace_dir": ws, "removed": removed})
+        return {"ok": True, "removed": removed, "source": resolved["source"], "repos": resolved["repos"]}
 
     @app.get("/api/repos")
     def list_repos():

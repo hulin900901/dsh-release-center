@@ -471,6 +471,13 @@ function createRuntime(rowConfig, gitWorkspace) {
       }
       case "rc_policy_set":
         return api("PUT", "/api/policy", { body: args.policy && typeof args.policy === "object" ? args.policy : args, signal });
+      case "rc_project_repos": {
+        const ws = args.workspace_dir !== undefined ? args.workspace_dir : (cfg.workspaceDir || "");
+        const act = args.action || "get";
+        if (act === "save") return api("PUT", "/api/workspace/profile", { body: { workspace_dir: ws, repos: Array.isArray(args.repos) ? args.repos : [] }, signal });
+        if (act === "reset") return api("DELETE", "/api/workspace/profile", { query: { workspace_dir: ws }, signal });
+        return api("GET", "/api/workspace/profile", { query: { workspace_dir: ws }, signal });
+      }
       case "rc_git_log":
         return gitWorkspace.runAction("log", args || {});
       case "rc_git_branches":
