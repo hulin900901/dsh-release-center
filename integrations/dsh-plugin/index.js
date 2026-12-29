@@ -253,7 +253,9 @@ function createRuntime(rowConfig, gitWorkspace) {
       if (qs) url += "?" + qs;
     }
     const headers = { Accept: "application/json" };
-    if (body !== undefined) { headers["Content-Type"] = "application/json"; headers["x-requested-with"] = "release-center"; }
+    // CSRF marker must be present on every non-GET request, even bodyless ones (DELETE / reset)
+    headers["x-requested-with"] = "release-center";
+    if (body !== undefined) headers["Content-Type"] = "application/json";
     const signals = [AbortSignal.timeout(timeoutMs)];
     if (signal) signals.push(signal);
     const combined = signals.length > 1 && typeof AbortSignal.any === "function" ? AbortSignal.any(signals) : signals[0];
