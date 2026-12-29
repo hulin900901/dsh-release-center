@@ -889,8 +889,15 @@ def call_tool(name: str, args: dict | None = None, config_overrides: dict | None
                 "config": srv["config"], "runtime": runtime,
                 "recent_builds": [{"task_id": t.get("id"), "status": t.get("status")} for t in rows],
             }
+        if name == "rc_policy_get":
+            policy_path = Path(cfg["config_dir"]) / "branch-policy.json"
+            policy = json.loads(policy_path.read_text(encoding="utf-8")) if policy_path.is_file() else {}
+            return {"policy": policy, "policy_file": str(policy_path)}
         srv = ensure_server(config_overrides)
         cfg["_url"] = srv["url"]
+        if name == "rc_policy_set":
+            body = args.get("policy") if isinstance(args.get("policy"), dict) else args
+            return api_call(cfg, "PUT", "/api/policy", body=body)
         if name == "rc_workspace_inspect":
             ws = args.get("workspace_dir")
             if ws is None:

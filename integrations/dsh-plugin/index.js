@@ -464,6 +464,13 @@ function createRuntime(rowConfig, gitWorkspace) {
         }
         return res;
       }
+      case "rc_policy_get": {
+        const eff = resolveEffectiveConfig(rowConfig);
+        const policyFile = path.join(eff.configDir, "branch-policy.json");
+        return { policy: readJsonSafe(policyFile, {}), policy_file: policyFile };
+      }
+      case "rc_policy_set":
+        return api("PUT", "/api/policy", { body: args.policy && typeof args.policy === "object" ? args.policy : args, signal });
       case "rc_git_log":
         return gitWorkspace.runAction("log", args || {});
       case "rc_git_branches":

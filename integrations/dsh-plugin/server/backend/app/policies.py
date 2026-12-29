@@ -29,14 +29,60 @@ def validate_sha(sha: str, full: bool = True) -> None:
         raise AppError(400, "提交 SHA 不合法")
 
 
+def normalize_policy(policy: dict) -> dict:
+    """Validate and normalize a branch-policy payload; raises AppError on bad input."""
+    if not isinstance(policy, dict):
+        raise AppError(400, "策略必须是对象")
+    out = dict(policy)
+    production = out.get("productionBranch", "main-dev")
+    if not isinstance(production, str) or not production.strip():
+        raise AppError(400, "productionBranch 不能为空")
+    validate_branch_name(production.strip())
+    out["productionBranch"] = production.strip()
+
+    def _str_list(key: str) -> list:
+        raw = out.get(key, [])
+        if isinstance(raw, str):
+            raw = [part.strip() for part in raw.replace("，", ",").split(",")]
+        if not isinstance(raw, list) or any(not isinstance(x, str) for x in raw):
+            raise AppError(400, f"{key} 必须是字符串数组或逗号分隔字符串")
+        items = [x.strip() for x in raw if x.strip()]
+        for x in items:
+            if key == "archivePrefixes":
+                if not x or " " in x or x.startswith("-") or ".." in x:
+                    raise AppError(400, f"archivePrefixes 中的前缀不合法: {x}")
+            else:
+                validate_branch_name(x)
+        return items
+
+    out["archivePrefixes"] = _str_list("archivePrefixes") or ["archive/"]
+    out["independentBranches"] = _str_list("independentBranches")
+    try:
+        out["minimumFreeGb"] = int(out.get("minimumFreeGb", 15))
+    except (TypeError, ValueError):
+        raise AppError(400, "minimumFreeGb 必须是整数")
+    if not (1 <= out["minimumFreeGb"] <= 500):
+        raise AppError(400, "minimumFreeGb 必须在 1-500 之间")
+    try:
+        out["taskCommandTimeoutSeconds"] = int(out.get("taskCommandTimeoutSeconds", 7200))
+    except (TypeError, ValueError):
+        raise AppError(400, "taskCommandTimeoutSeconds 必须是整数")
+    if not (60 <= out["taskCommandTimeoutSeconds"] <= 86400):
+        raise AppError(400, "taskCommandTimeoutSeconds 必须在 60-86400 之间")
+    return out
+
+
 class PolicyService:
     def __init__(self, policy: dict):
+        self.apply_policy(policy)
+
+    def apply_policy(self, policy: dict) -> None:
+        """Hot-reload this instance in place so holders (planner/manager/bridge) see updates."""
+        policy = normalize_policy(policy)
         self.policy = policy
         self.production_branch = policy.get("productionBranch", "main-dev")
         self.archive_prefixes = tuple(policy.get("archivePrefixes", ["archive/"]))
-        self.independent_branches = set(
-            policy.get("independentBranches", ["feat-integration", "feat-integration-test"])
-        )
+        self.independent_branches = set(policy.get("independentBranches", ["feat-integration", "feat-integration-test"]))
         self.minimum_free_gb = int(policy.get("minimumFreeGb", 15))
         self.command_timeout = int(policy.get("taskCommandTimeoutSeconds", 7200))
 

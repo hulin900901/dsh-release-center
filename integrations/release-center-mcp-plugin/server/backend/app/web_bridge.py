@@ -319,6 +319,24 @@ class WebBridge:
                 return candidate
         raise RuntimeError("未找到共享 Git 引擎 git-workspace.js，请先重新构建插件分发包")
 
+    def policy_get(self) -> dict:
+        path = Path(self.effective_config().get("configDir") or "") / "branch-policy.json"
+        try:
+            policy = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            policy = {}
+        return {"policy": policy, "policy_file": str(path)}
+
+    def policy_set(self, payload: dict) -> dict:
+        from .policies import normalize_policy
+        merged = normalize_policy(self.policy.policy | payload)
+        path = Path(self.effective_config().get("configDir") or "") / "branch-policy.json"
+        tmp = path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(merged, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        tmp.replace(path)
+        self.policy.apply_policy(merged)
+        return {"ok": True, "policy": self.policy.policy, "policy_file": str(path)}
+
     def _load_branch_policy(self) -> dict:
         """Read branch-policy.json from the config dir to drive git branch guards."""
         try:
@@ -658,6 +676,11 @@ class WebBridge:
             return self.config_get()
         if name == "rc_config_set":
             return self.config_set(args.get("values") if isinstance(args.get("values"), dict) else args)
+        if name == "rc_policy_get":
+            return self.policy_get()
+        if name == "rc_policy_set":
+            payload = args.get("policy") if isinstance(args.get("policy"), dict) else args
+            return self.policy_set(payload)
         if name == "rc_service_status":
             return self._build_task_line(base_url)
         if name == "rc_repos":

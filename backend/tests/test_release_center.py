@@ -764,3 +764,27 @@ def test_web_bridge_git_actions_and_dashboard(tmp_path: Path, monkeypatch):
             "tool": "rc_git_log", "args": {"repo_id": "backend", "workspace_dir": str(ws), "limit": 5},
         })
         assert r.json()["ok"] is True, r.text
+
+
+def test_policy_get_put_and_hot_reload(tmp_path: Path):
+    origin = make_origin(tmp_path / "origin")
+    settings = settings_for(tmp_path, origin, origin)
+    app = create_app(settings)
+    with TestClient(app) as client:
+        csrf = {"X-Requested-With": "release-center"}
+        got = client.get("/api/policy")
+        assert got.status_code == 200
+        assert got.json()["policy"]["productionBranch"]
+
+        updated = client.put("/api/policy", json={"policy": {"productionBranch": "release-prod"}}, headers=csrf)
+        assert updated.status_code == 200
+        body = updated.json()
+        assert body["policy"]["productionBranch"] == "release-prod"
+        # hot reload: in-memory policy reflects the change without restart
+        assert app.state.policy.production_branch == "release-prod"
+        # persisted to disk
+        on_disk = json.loads(Path(body["policy_file"]).read_text(encoding="utf-8"))
+        assert on_disk["productionBranch"] == "release-prod"
+
+        rejected = client.put("/api/policy", json={"policy": {"productionBranch": "bad branch!"}}, headers=csrf)
+        assert rejected.status_code == 400

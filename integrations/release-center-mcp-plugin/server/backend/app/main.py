@@ -27,7 +27,7 @@ from .local_workspace import (
     try_resolve_project_dir,
 )
 from .planner import BuildPlanner
-from .policies import PolicyService
+from .policies import PolicyService, normalize_policy
 from .schemas import BuildRequest, OpenArtifactRequest
 from .web_bridge import plugin_config_path, register_web_bridge
 
@@ -112,7 +112,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         except Exception as exc:
             logger.warning("Initial repository sync failed for %s: %s", repo_id, exc)
 
-    app = FastAPI(title="前后端系统构建中心", version="1.2.1", lifespan=lifespan)
+    app = FastAPI(title="前后端系统构建中心", version="1.3.0", lifespan=lifespan)
     app.state.settings = settings
     app.state.db = db
     app.state.git = git
@@ -164,6 +164,22 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
     @app.get("/api/repos")
     def list_repos():
         return [repo.public_dict() for repo in repos.values()]
+
+    @app.get("/api/policy")
+    def get_policy():
+        return {"policy": app.state.policy.policy, "policy_file": str(settings.config_dir / "branch-policy.json")}
+
+    @app.put("/api/policy")
+    def put_policy(payload: dict):
+        if isinstance(payload.get("policy"), dict):
+            payload = payload["policy"]
+        merged = normalize_policy(app.state.policy.policy | payload)
+        target = settings.config_dir / "branch-policy.json"
+        tmp = target.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(merged, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        tmp.replace(target)
+        app.state.policy.apply_policy(merged)
+        return {"ok": True, "policy": app.state.policy.policy, "policy_file": str(target)}
 
     @app.post("/api/repos/{repo_id}/sync")
     def sync_repo(repo_id: str, request: Request):

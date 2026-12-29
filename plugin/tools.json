@@ -490,5 +490,57 @@
         "task_id"
       ]
     }
+  },
+  {
+    "name": "rc_policy_get",
+    "description": "查看分支策略（branch-policy.json）：生产分支（productionBranch，prod 环境唯一允许构建的分支）、归档分支前缀（archivePrefixes，禁止打包）、独立功能分支（independentBranches，仅允许 test 打包）、磁盘阈值与命令超时等。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "rc_policy_set",
+    "description": "修改分支策略并立即生效（写入 branch-policy.json 并热更新运行中的打包服务）。可传 productionBranch（字符串）、independentBranches / archivePrefixes（字符串数组或逗号分隔）、minimumFreeGb、taskCommandTimeoutSeconds；省略的字段保持原值。例如修改生产分支：policy { productionBranch: \"main\" }。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "policy": {
+          "type": "object",
+          "description": "要合并的策略字段对象",
+          "properties": {
+            "productionBranch": {
+              "type": "string",
+              "description": "生产基线分支（prod 环境仅允许构建该分支）"
+            },
+            "independentBranches": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "独立功能分支列表（仅允许 test 打包）"
+            },
+            "archivePrefixes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "归档分支前缀（禁止任何打包）"
+            },
+            "minimumFreeGb": {
+              "type": "integer",
+              "description": "数据盘最低可用空间（GB），低于该值禁止新构建"
+            },
+            "taskCommandTimeoutSeconds": {
+              "type": "integer",
+              "description": "单条构建命令超时（秒）"
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false
+    }
   }
 ]
