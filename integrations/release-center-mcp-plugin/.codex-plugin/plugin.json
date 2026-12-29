@@ -1,6 +1,6 @@
 {
   "name": "release-center",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "前后端工程本地构建工具（内置本地打包服务 + MCP 工具，路径可配置）",
   "skills": "skills",
   "mcpServers": {
