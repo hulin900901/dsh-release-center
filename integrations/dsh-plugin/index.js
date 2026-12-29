@@ -300,7 +300,10 @@ function createRuntime(rowConfig, gitWorkspace) {
 
   function buildBody(args, sessionWs) {
     const cfg = resolveEffectiveConfig(rowConfig);
-    const ws = args.workspace_dir !== undefined ? args.workspace_dir : (sessionWs || cfg.workspaceDir || "");
+    const ws = resolveWs ? resolveWs() : (args.workspace_dir !== undefined ? args.workspace_dir : (sessionWs || cfg.workspaceDir || ""));
+    if (!ws || !dirExists(ws)) {
+      throw new Error("未找到可用的工作区目录：请传入 workspace_dir（当前项目路径），或在面板「路径与参数配置」里设置默认工作区。已有配置路径不存在时工具不会静默换项目。");
+    }
     let backendEnabled = args.backend_enabled !== undefined ? !!args.backend_enabled : true;
     let frontendEnabled = args.frontend_enabled !== undefined ? !!args.frontend_enabled : false;
     const b = (args.backend && typeof args.backend === "object") ? args.backend : {};
@@ -423,6 +426,16 @@ function createRuntime(rowConfig, gitWorkspace) {
         || exec.workspaceDir
         || (exec.env && (exec.env.RC_SESSION_CWD || exec.env.PWD)))) || ""
     ).trim();
+    // Default workspace resolution: explicit arg > session cwd > last used > configured default.
+    // Never silently build against a missing directory — fail with guidance instead.
+    const resolveWs = () => {
+      if (args.workspace_dir !== undefined && String(args.workspace_dir).trim()) return String(args.workspace_dir).trim();
+      if (sessionWs && dirExists(sessionWs)) return sessionWs;
+      const last = lastWorkspacePath(cfg);
+      if (last && dirExists(last)) return last;
+      if (cfg.workspaceDir && dirExists(cfg.workspaceDir)) return cfg.workspaceDir;
+      return "";
+    };
     if (name === "rc_service_status") {
       const cfg = resolveEffectiveConfig(rowConfig);
       const srv = await ensureServer();
@@ -434,22 +447,24 @@ function createRuntime(rowConfig, gitWorkspace) {
     const cfg = resolveEffectiveConfig(rowConfig);
     switch (name) {
       case "rc_workspace_inspect": {
-        const ws = args.workspace_dir !== undefined ? args.workspace_dir : (sessionWs || cfg.workspaceDir || "");
+        const ws = args.workspace_dir !== undefined ? args.workspace_dir : resolveWs();
         return api("GET", "/api/workspace/inspect", { query: { path: ws }, signal });
       }
       case "rc_repos": {
         const reposRaw = loadReposConfig(cfg);
         const policy = readJsonSafe(path.join(cfg.configDir, "branch-policy.json"), {});
-        return { repos: reposRaw.map(r => ({ id: r.id, name: r.name, url: r.url, default_branch: r.defaultBranch, modules: (r.modules || []).map(m => ({ id: m.id, label: m.label, reactor: m.reactor, artifact_dir: m.artifactDir })) })), branch_policy: policy, default_workspace_dir: sessionWs || cfg.workspaceDir || "" };
+        return { repos: reposRaw.map(r => ({ id: r.id, name: r.name, url: r.url, default_branch: r.defaultBranch, modules: (r.modules || []).map(m => ({ id: m.id, label: m.label, reactor: m.reactor, artifact_dir: m.artifactDir })) })), branch_policy: policy, default_workspace_dir: lastWorkspacePath(cfg) || sessionWs || cfg.workspaceDir || "" };
       }
       case "rc_branches":
-        return api("GET", `/api/repos/${encodeURIComponent(args.repo_id || "backend")}/refs`, { query: { workspace_dir: args.workspace_dir !== undefined ? args.workspace_dir : (sessionWs || cfg.workspaceDir || "") }, signal });
+        return api("GET", `/api/repos/${encodeURIComponent(args.repo_id || "backend")}/refs`, { query: { workspace_dir: args.workspace_dir !== undefined ? args.workspace_dir : resolveWs() }, signal });
       case "rc_preview": {
         const wsPrev = args.workspace_dir !== undefined ? args.workspace_dir : (sessionWs || cfg.workspaceDir || "");
         return withProjectIdentity(wsPrev, await api("POST", "/api/builds/preview", { body: buildBody(args, sessionWs), signal }), signal);
       }
       case "rc_build": {
         const wsBuild = args.workspace_dir !== undefined ? args.workspace_dir : (sessionWs || cfg.workspaceDir || "");
+        const wsBuildFinal = args.workspace_dir !== undefined ? String(args.workspace_dir).trim() : (sessionWs || lastWorkspacePath(cfg) || cfg.workspaceDir || "");
+        if (wsBuildFinal && dirExists(wsBuildFinal)) markWorkspaceUsed(cfg, wsBuildFinal);
         const created = await api("POST", "/api/builds", { body: buildBody(args, sessionWs), signal });
         if (args.wait) return withProjectIdentity(wsBuild, await waitTask(created.id, args.wait_timeout_seconds || 600, args.poll_interval_seconds || 5, args.log_tail_chars || 3000, signal), signal);
         return withProjectIdentity(wsBuild, summarizeTask(await api("GET", `/api/builds/${created.id}`, { signal }), 0, signal), signal);
@@ -498,7 +513,7 @@ function createRuntime(rowConfig, gitWorkspace) {
       case "rc_policy_set":
         return api("PUT", "/api/policy", { body: args.policy && typeof args.policy === "object" ? args.policy : args, signal });
       case "rc_project_repos": {
-        const ws = args.workspace_dir !== undefined ? args.workspace_dir : (sessionWs || cfg.workspaceDir || "");
+        const ws = args.workspace_dir !== undefined ? args.workspace_dir : resolveWs();
         const act = args.action || "get";
         if (act === "save") return api("PUT", "/api/workspace/profile", { body: { workspace_dir: ws, repos: Array.isArray(args.repos) ? args.repos : [] }, signal });
         if (act === "reset") return api("DELETE", "/api/workspace/profile", { query: { workspace_dir: ws }, signal });
@@ -518,6 +533,16 @@ function createRuntime(rowConfig, gitWorkspace) {
   }
 
   return { ensureServer, executeTool };
+}
+
+function dirExists(p) { try { return !!p && fs.statSync(p).isDirectory(); } catch { return false; } }
+
+function lastWorkspacePath(cfg) {
+  try { return fs.readFileSync(path.join(cfg.dataDir, ".last-workspace"), "utf8").trim() || ""; } catch { return ""; }
+}
+
+function markWorkspaceUsed(cfg, ws) {
+  try { fs.mkdirSync(cfg.dataDir, { recursive: true }); fs.writeFileSync(path.join(cfg.dataDir, ".last-workspace"), String(ws || ""), "utf8"); } catch {}
 }
 
 function readGuardPolicy(config) {

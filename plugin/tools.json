@@ -225,7 +225,7 @@
       "properties": {
         "workspace_dir": {
           "type": "string",
-          "description": "本地工程所在目录（其下为前后端工程目录）。省略时使用插件配置的 workspace_dir。"
+          "description": "本地工程所在目录（其下为前后端工程目录）。省略时按顺序自动取：上一次使用的工作区 → 默认工作区配置；都不可用则报错提示，绝不静默换项目。"
         },
         "environment": {
           "type": "string",
@@ -282,7 +282,7 @@
       "properties": {
         "workspace_dir": {
           "type": "string",
-          "description": "本地工程所在目录（其下为前后端工程目录）。省略时使用插件配置的 workspace_dir。"
+          "description": "本地工程所在目录（其下为前后端工程目录）。省略时按顺序自动取：上一次使用的工作区 → 默认工作区配置；都不可用则报错提示，绝不静默换项目。"
         },
         "environment": {
           "type": "string",
