@@ -417,15 +417,25 @@ function createRuntime(rowConfig, gitWorkspace) {
     } catch { return resp; }
   }
 
+  // Resolve the calling session's working directory via the host workingDirectory service
+  // (same service official tools use): projected host.cwd -> session header.cwd -> ensure().
+  async function resolveSessionCwd(exec, signal) {
+    try {
+      const agent = exec && exec.agent;
+      if (!agent || !workingDirectoryService) return "";
+      const session = agent.session;
+      const host = workingDirectoryService.host ? workingDirectoryService.host(session) : undefined;
+      if (host && host.cwd) return String(host.cwd);
+      if (session && session.header && session.header.cwd) return String(session.header.cwd);
+      const cwd = await workingDirectoryService.ensure(agent, signal);
+      return cwd ? String(cwd) : "";
+    } catch { return ""; }
+  }
+
   async function executeTool(name, args = {}, exec = {}) {
     const signal = exec.signal;
     // Prefer the current DSH session working directory (per-project), falling back to configured default.
-    const sessionWs = String(
-      (exec && (exec.cwd
-        || (exec.session && (exec.session.cwd || exec.session.workspaceDir || exec.session.workspace))
-        || exec.workspaceDir
-        || (exec.env && (exec.env.RC_SESSION_CWD || exec.env.PWD)))) || ""
-    ).trim();
+    const sessionWs = await resolveSessionCwd(exec, signal);
     // Default workspace resolution: explicit arg > session cwd > last used > configured default.
     // Never silently build against a missing directory — fail with guidance instead.
     const resolveWs = () => {
@@ -535,6 +545,8 @@ function createRuntime(rowConfig, gitWorkspace) {
   return { ensureServer, executeTool };
 }
 
+let workingDirectoryService = null;
+
 function dirExists(p) { try { return !!p && fs.statSync(p).isDirectory(); } catch { return false; } }
 
 function lastWorkspacePath(cfg) {
@@ -560,6 +572,7 @@ function readGuardPolicy(config) {
 }
 
 export function apply(ctx, config = {}) {
+  try { ctx.inject(["workingDirectory"], (scope) => { workingDirectoryService = scope.workingDirectory || null; }); } catch {}
   const specs = JSON.parse(fs.readFileSync(TOOLS_JSON_PATH, "utf8"));
   const gitWorkspace = createGitWorkspace(() => Object.assign({}, config || {}, { guard: readGuardPolicy(config) }));
   const runtime = createRuntime(config, gitWorkspace);

@@ -225,7 +225,7 @@
       "properties": {
         "workspace_dir": {
           "type": "string",
-          "description": "本地工程所在目录（其下为前后端工程目录）。省略时按顺序自动取：上一次使用的工作区 → 默认工作区配置；都不可用则报错提示，绝不静默换项目。"
+          "description": "本地工程所在目录（其下为前后端工程目录）。省略时自动按顺序取：当前会话工作目录（宿主 workingDirectory 服务）→ 上一次使用的工作区 → 默认工作区配置；都不可用则报错提示，绝不静默换项目。"
         },
         "environment": {
           "type": "string",
@@ -282,7 +282,7 @@
       "properties": {
         "workspace_dir": {
           "type": "string",
-          "description": "本地工程所在目录（其下为前后端工程目录）。省略时按顺序自动取：上一次使用的工作区 → 默认工作区配置；都不可用则报错提示，绝不静默换项目。"
+          "description": "本地工程所在目录（其下为前后端工程目录）。省略时自动按顺序取：当前会话工作目录（宿主 workingDirectory 服务）→ 上一次使用的工作区 → 默认工作区配置；都不可用则报错提示，绝不静默换项目。"
         },
         "environment": {
           "type": "string",
@@ -545,7 +545,7 @@
   },
   {
     "name": "rc_project_repos",
-    "description": "查看/保存当前项目（工作区）的仓库信息：按工作区自动检索 git 仓库（默认优先取当前会话工作目录，其次取默认工作区配置）（pom.xml→后端、package.json→前端）、远程地址、默认分支与 Maven 模块；用户修改仅对当前项目生效（按工作区记忆），切换项目自动重新检索。action: get=查询, save=保存修改(需 repos), reset=清除本项目修改恢复自动检索。",
+    "description": "查看/保存当前项目（工作区）的仓库信息：按工作区自动检索 git 仓库（默认优先取当前会话工作目录，其次上一次使用/默认工作区）（pom.xml→后端、package.json→前端）、远程地址、默认分支与 Maven 模块；用户修改仅对当前项目生效（按工作区记忆），切换项目自动重新检索。action: get=查询, save=保存修改(需 repos), reset=清除本项目修改恢复自动检索。",
     "inputSchema": {
       "type": "object",
       "properties": {
