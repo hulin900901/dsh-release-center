@@ -1,6 +1,6 @@
 {
   "name": "dsh-release-center",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "前后端工程工程本地构建工具（原生工具与共享后端服务）",
   "private": true,
   "type": "module",

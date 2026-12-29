@@ -1,5 +1,5 @@
 /* Release Center native DSH Client UI (v3: rich styling + branch pickers).
- * Mounts as "打包中心" in conversation.view next to Chat / Trajectory.
+ * Mounts as tRc("打包中心") in conversation.view next to Chat / Trajectory.
  * Pure React via module loader; all colors come from --dsw-alias-* theme tokens (+ color-mix).
  * Communicates only with the Host route /dsh-release-center/api/* (no external webpage). */
 window.__ModuleLoader__.load({
@@ -8,6 +8,14 @@ window.__ModuleLoader__.load({
     const React = require("react");
     const h = React.createElement;
     const { useState, useEffect, useRef, useCallback, useMemo } = React;
+    // ---- i18n (zh default, en optional) ----
+    const RC_EN = {"打包中心":"Build Center","生产":"Production","归档":"Archived","独立":"Independent","成功":"Success","失败":"Failed","已取消":"Cancelled","取消中":"Cancelling","排队中":"Queued","构建中":"Building","响应解析失败 HTTP ":"Failed to parse response (HTTP ","请求超时（超过 ":"Request timed out (over "," 秒），请稍后重试或检查服务状态":" s). Please retry later or check the service status","选择分支":"Select branch","重新拉取远程分支列表":"Refresh remote branch list","搜索分支名称（或输入新分支名回车）":"Search branches (or type a new name and press Enter)","无匹配分支（可回车使用输入的分支名）":"No match (press Enter to use the typed name)","正在加载分支列表…（也可直接输入分支名后按 Enter）":"Loading branches… (or type a name and press Enter)","分支":"Branch","使用分支名：":"Use branch name: ","路径与目录":"Paths & directories","默认工作区目录":"Default workspace directory","如 D:/workspace/demo（留空走干净 worktree 打包）":"e.g. D:/workspace/demo (empty = clean worktree builds)","数据与产物存放根目录":"Root directory for data & artifacts","默认 ~/.release-center-plugin/data":"Default ~/.release-center-plugin/data","默认打包分支（可在工作台一键选择）":"Default build branch (also pickable in the workbench)","如 feat-integration-test":"e.g. feat-integration-test","内部服务端口（默认 18765）":"Internal service port (default 18765)","后端子目录名":"Backend subdirectory name","前端子目录名":"Frontend subdirectory name","Maven / JDK 工具链":"Maven / JDK toolchain","Maven 本地仓库路径":"Maven local repository path","如 D:/maven-repo":"e.g. D:/maven-repo","Maven 额外参数":"Extra Maven arguments","JDK 路径（JAVA_HOME）":"JDK path (JAVA_HOME)","如 D:/jdks/corretto-8":"e.g. D:/jdks/corretto-8","Maven JVM 参数（MAVEN_OPTS）":"Maven JVM options (MAVEN_OPTS)","如 -Xmx1536m":"e.g. -Xmx1536m","Maven 命令或路径":"Maven command or path","mvn（Windows 自动用 mvn.cmd）":"mvn (mvn.cmd is used automatically on Windows)","使用内置 maven-settings.xml（私服镜像）":"Use the bundled maven-settings.xml (private mirror)","打包时跳过测试编译与执行（-Dmaven.test.skip=true，避免残留测试文件导致打包失败）":"Skip test compilation & execution when building (-Dmaven.test.skip=true; avoids stale test files breaking builds)","前端脚本与运行环境":"Frontend scripts & runtime","前端包管理器":"Frontend package manager","前端测试脚本名（留空按系统选）":"Frontend test script name (blank = auto by OS)","Windows: build:win / 其他: build":"Windows: build:win / others: build","前端生产脚本名（留空按系统选）":"Frontend production script name (blank = auto by OS)","Windows: prod:win / 其他: prod":"Windows: prod:win / others: prod","pnpm 命令或路径":"pnpm command or path","npm 命令或路径":"npm command or path","Python 解释器路径（留空自动检测）":"Python interpreter path (blank = auto-detect)","python 或 python3 绝对路径":"Absolute path to python / python3","网页端":"Web console","启用浏览器网页端（默认开启；关闭后仍可在 DSH 面板与对话工具中使用，浏览器打开内部端口将显示禁用提示）":"Enable the browser web console (on by default; when off, the DSH panel and Agent tools still work and the browser shows a disabled page)","端口必须是 1024–65535 之间的整数（建议保留默认 18765）":"Port must be an integer between 1024 and 65535 (keep the default 18765)","没有需要保存的修改":"No changes to save","配置已保存并生效":"Configuration saved and applied","保存失败：":"Save failed: ","放弃未保存修改":"Discard unsaved changes","有未保存的配置修改，确定放弃并重新读取吗？":"There are unsaved changes. Discard them and reload?","放弃修改":"Discard changes","已重新读取当前生效配置":"Reloaded the effective configuration","所有参数保存在用户插件配置（~/.release-center-plugin/config.json），保存后 Agent 工具与本面板同时生效。工作区、Maven、前端脚本与网页端开关立即生效；端口、数据目录、仓库目录等启动参数保存后请重启本地打包服务（如正在构建，会在任务结束后由插件自动重启）。":"All settings live in the user plugin config (~/.release-center-plugin/config.json) and apply to both Agent tools and this panel once saved. Workspace, Maven, frontend scripts and the web-console toggle apply immediately; startup options such as port, data directory and repo directory require restarting the local build service (if a build is running, the plugin restarts it automatically when the task finishes).","● 已修改":"● Modified","有 ":""," 项参数已修改待保存":" setting(s) modified, pending save","所有配置项与已生效参数一致":"All settings match the effective values","重新读取":"Reload","保存中…":"Saving…","保存配置":"Save settings","请确认操作":"Please confirm","确认":"Confirm","取消":"Cancel","本地分支：":"Local branch: ","远程分支：":"Remote branch: ","标签：":"Tags: ","查看此标签提交":"View commits of this tag","基于此标签新建分支…":"New branch from this tag…","删除本地标签 ":"Delete local tag ","删除本地标签":"Delete local tag","确认删除本地标签 ":"Delete local tag ","？（不影响远程标签）":"? (remote tags untouched)","删除":"Delete","删除标签":"Delete tag","更新合并此分支与同名远程 ":"Update-merge this branch with its remote ","（当前分支更新工作区）":" (updates the current worktree)","（不切换当前分支）":" (current branch not switched)","已最新":"Up to date","推送此分支到远程 ":"Push this branch to remote ","推送分支到远程":"Push branch to remote","将本地分支 ":"Push local branch "," 推送到 ":" to ","\n\n将推送 ":"\n\nWill push "," 个未推送提交。":" unpushed commit(s).","确认推送":"Confirm push","推送分支":"Push branch","自定义推送选项…（改目标分支名 / 安全强推）":"Advanced push options… (target branch name / safe force-push)","检出此分支（切换当前分支到 ":"Check out this branch (switch current branch to ","检出分支":"Check out branch","切换到分支 ":"Switch to branch ","？":"?","（当前工作区若有未提交改动冲突，git 会保护现场拒绝切换）":" (git refuses if uncommitted changes would conflict)","检出":"Check out","当前已检出的分支":"Currently checked-out branch","查看此分支相对 ":"View commits this branch is ahead of "," 多出的未推送提交":" (unpushed)","合并与变基（作用于当前分支 ":"Merge & rebase (apply to current branch ","，与「更新此分支」不同)":", unlike \"update this branch\")","直接合并本地 ":"Merge local branch "," 到当前分支（Merge）":" into the current branch (Merge)","当前分支变基到此分支（Rebase onto ":"Rebase current branch onto this branch (Rebase onto ","基于此分支新建分支…":"New branch from this branch…","重命名此分支…":"Rename this branch…","删除本地分支（安全 -d）…":"Delete local branch (safe -d)…","删除本地分支":"Delete local branch","确认删除本地分支 ":"Delete local branch ","（未合并的分支 git 会拒绝）？":"? (git refuses unmerged branches)","删除分支":"Delete branch","强制删除本地分支（-D）…":"Force-delete local branch (-D)…","强制删除分支":"Force-delete branch","强制删除分支 ":"Force-delete branch "," 可能会丢失未合并的提交！确认？":" may lose unmerged commits! Confirm?","强制删除":"Force delete","抓取此远程分支最新提交（git fetch ":"Fetch latest commits of this remote branch (git fetch ","更新合并本地同名分支 ":"Update-merge local branch "," 与 ":" with ","推送当前分支到此远程分支 ":"Push the current branch to this remote branch ","检出为本地分支并跟踪（会切换分支）…":"Check out as local branch with tracking (switches branch)…","合并与变基到当前分支 ":"Merge & rebase into current branch ","合并到当前分支（Merge ":"Merge into current branch (Merge ","删除远程分支 ":"Delete remote branch ","删除远程分支":"Delete remote branch","确认从远程删除分支 ":"Delete remote branch ","会执行 git push ":"It runs git push ","，协作者也会受影响！":" — collaborators are affected too!","删除远程分支（基线分支受保护）":"Delete remote branch (baseline branches are protected)","优选到当前分支（Cherry-pick）":"Cherry-pick onto current branch","回退此提交（Revert，生成反向提交）":"Revert this commit (creates a reverse commit)","重置当前分支到此提交…":"Reset current branch to this commit…","基于此提交新建分支…":"New branch from this commit…","在此提交上创建标签…":"Create tag on this commit…","复制提交哈希 ":"Copy commit hash ","抓取远程分支 ":"Fetch remote branch ","已抓取远程分支 ":"Fetched remote branch "," 最新提交（本地没有同名分支，未切换分支）。如需修改可右键「检出为本地分支并跟踪」。":" latest commits (no local branch of the same name; current branch unchanged). Right-click \"Check out as local branch with tracking\" to work on it.","抓取远程分支失败：":"Failed to fetch remote branch: ","更新分支 ":"Update branch "," 到 ":" to ","分支 ":"Branch "," 已是其远程对应分支 ":" is already in sync with its remote branch "," 的最新状态（无需更新）。":" (nothing to update).","\n\n提示：该分支本地还有 ":"\n\nNote: this branch also has "," 个提交未推送到远程（可右键「推送此分支到远程」）。":" unpushed commit(s) locally (right-click \"Push this branch to remote\").","\n\n当前检出分支保持为 ":"\n\nThe current checked-out branch stays ","已将分支「":"Updated branch \"","」更新到远程对应分支 ":"\" to its remote branch "," 最新（拉入 ":" latest (pulled "," 个提交）✓":" commits) ✓","未切换分支：当前仍在 ":"Branch not switched: still on ","，工作区文件未改动。":", worktree untouched.","分支「":"Branch \"","」与其远程已分叉":"\" has diverged from its remote","对比对象是该分支自身的远程对应分支（不是当前分支）：":"The comparison is against this branch's own remote counterpart (not the current branch):","• 本地分支 ":"• Local branch "," 有 ":" has "," 个未推送提交":" unpushed commit(s)","• 远程 ":"• Remote "," 个新提交":" new commit(s)","\n\n选择「以远程为准更新」会把本地分支 ":"\n\nChoosing \"Update to remote\" resets the local branch "," 重置指向远程最新（覆盖本地未推送提交）；选择「取消」则不改动任何分支。当前分支 ":" to the remote latest (overwriting local unpushed commits); \"Cancel\" changes nothing. The current branch "," 始终保持不变。":" is never touched.","以远程为准更新此分支":"Update this branch to remote","取消更新":"Cancel update","确认覆盖本地分支 ":"Overwrite local branch ","再次确认：本地分支 ":"Final confirm: the "," 上未推送的 ":" branch's "," 个提交将不在该分支上保留（git reflog 仍可找回），覆盖为 ":" unpushed commit(s) will not stay on it (still recoverable via git reflog); it will be overwritten to "," 最新。确认执行？":" latest. Proceed?","确认覆盖":"Overwrite","已取消更新，分支 ":"Update cancelled; branch "," 保持原样。":" is untouched.","已将本地分支 ":"Aligned local branch "," 更新对齐到 ":" to ","（当前分支仍为 ":" (current branch still ","已取消更新：分支 ":"Update cancelled: branch "," 与当前分支 ":" and the current branch "," 均未改动。":" are both untouched.","当前分支 ":"Current branch "," 已快进到其远程对应分支 ":" has fast-forwarded to its remote branch "," 最新（更新 ":" latest (updated "," 分叉":" diverged","本地有 ":"Local: "," 个未推送提交，远程对应分支 ":" unpushed commit(s); its remote branch has "," 个新提交，无法直接快进。":" new commit(s); fast-forward is impossible.","请选择合并方式（只涉及当前分支与 ":"Choose how to integrate (only the current branch and ","Merge 合并远程更新":"Merge remote updates","Rebase 变基到远程":"Rebase onto remote","已取消更新，仓库保持原样。":"Update cancelled; repository untouched."," 已通过 ":" was updated via "," 更新到远程最新 ✓":" to the remote latest ✓","更新分支「":"Update branch \"","」失败：":"\" failed: ","\n\n（若提示本地改动会被覆盖，请先提交或贮藏未提交改动）":"\n\n(If it says local changes would be overwritten, commit or stash them first)"," 最新提交（本地无同名分支，未切换分支）。":" latest commits (no same-name local branch; current branch unchanged).","更新合并分支 ":"Update-merge branch "," 与它的远程对应分支 ":" with its remote branch "," 合并时发生冲突，已自动中止该分支合并并保持原样；当前分支 ":" hit merge conflicts; that merge was aborted and left as-is; the current branch "," 未切换。":" was not switched."," 已是最新（与 ":" is up to date (matches "," 一致）":")","，当前分支工作区无需更新。":"; the current worktree needs no update.","；当前分支仍为 ":"; the current branch is still "," 已与同名远程分支 ":" has been update-merged with its remote branch "," 更新合并成功 ✓":" successfully ✓","（当前分支工作区已更新）":" (the current worktree was updated)","（未切换当前分支 ":" (current branch ","，工作区未受影响）":" untouched; worktree unaffected)","（提示：该操作需要重启一次 DSH 让最新后端动作生效）":" (Tip: restart DSH once so the latest backend takes effect)"," 失败：":" failed: ","更新合并所有本地分支（各自同名远程分支）":"Update-merge all local branches (each with its own remote)","将对仓库中每个本地分支分别执行：抓取它的同名远程分支（origin/<分支名>）最新代码，并合并到该本地分支自己。\n\n• 各分支独立处理，不会互相合并\n• 不切换你当前所在分支，当前工作区未提交改动不受影响（当前分支有未提交改动时会跳过它保护现场）\n• 有冲突的分支会自动中止并跳过，其它分支继续\n\n确认开始批量更新合并？":"For every local branch: fetch its own remote counterpart (origin/<branch>) and merge it into that local branch.\n\n• Branches are handled independently and never merged into each other\n• Your current branch is not switched; its uncommitted changes are untouched (a dirty current branch is skipped for safety)\n• Branches with conflicts are aborted and skipped; others continue\n\nStart the batch update-merge?","开始更新合并":"Start update-merge","更新合并全部本地分支":"Update-merge all local branches","已合并":"Merged","合并冲突已跳过":"Conflict skipped","有未提交改动已跳过":"Skipped (dirty worktree)","无远程分支":"No remote branch","全部同名分支更新合并完成：共 ":"Batch update-merge finished: "," 个，已合并 ":" total, ","，已最新 ":" up to date, ","，冲突跳过 ":" conflict-skipped, ","，其它跳过 ":" other-skipped, ","，失败 ":" failed ","更新合并全部本地分支失败：":"Batch update-merge failed: ","读取领先提交失败：":"Failed to read ahead commits: ","Git 读取失败：":"Git read failed: ","Git 操作":"Git operation"," 产生了合并冲突，请在「本地变更」中解决冲突后提交，或点击工具栏中止本次操作。":" hit merge conflicts. Resolve them under \"Local changes\" and commit, or abort the operation from the toolbar.","Git 操作完成":"Git operation finished"," 成功 ✓":" succeeded ✓","（提示：新操作需要重启一次 DSH 使最新后端动作生效）":" (Tip: restart DSH once so the latest backend takes effect)","Git 操作失败":"Git operation failed","请填写分支名":"Branch name is required","创建并切换分支":"Create & switch to branch","创建分支":"Create branch","请填写标签名":"Tag name is required","创建标签":"Create tag","请选择要合入的来源分支":"Pick a source branch to merge","合并分支":"Merge branch","请填写变基目标分支/基点":"Rebase target branch / base is required","变基 Rebase":"Rebase","请填写新的分支名称":"New branch name is required","重命名分支":"Rename branch","推送到远程":"Push to remote","确认推送以下分支到远程？":"Push the following branch to the remote?","远程仓库：":"Remote: ","当前分支":"Current branch","目标远程分支：":"Target remote branch: ","推送 Push":"Push","拉取 Pull":"Pull","硬重置确认":"Hard reset confirm","硬重置 --hard 会丢弃当前未提交的工作区改动！确认继续？":"Hard reset (--hard) discards uncommitted worktree changes! Continue?","继续硬重置":"Continue hard reset","重置 Reset":"Reset","Cherry-pick 确认":"Cherry-pick confirm","确认将 ":"Cherry-pick "," 个提交优选到当前分支（":" commit(s) onto the current branch (","）？\n注意：请遵守团队分支合并规范。":")?\nNote: follow your team's merge conventions.","确认优选":"Confirm cherry-pick","优选 Cherry-pick":"Cherry-pick","Revert 回退确认":"Revert confirm","确认生成反向提交以回退 ":"Create a reverse commit to revert ","确认回退":"Confirm revert","回退 Revert":"Revert","请填写提交说明":"Commit message is required","测试集成分支提交确认":"Integration branch commit confirm","当前在测试集成分支 feat-integration-test（按团队分支规范禁止直接提交）。确认这是你明确要求的临时提交吗？":"You are on the integration branch feat-integration-test (direct commits are forbidden by team policy). Confirm this is an explicitly requested temporary commit?","确认临时提交":"Confirm temporary commit","提交并推送确认":"Commit & push confirm","确认提交后立即推送分支 ":"Commit and immediately push branch "," 到远程？":" to the remote?","提交并推送":"Commit & push","提交":"Commit","(顶层)":"(top level)","单击：更新合并该分支（对应同名远程分支，不切换当前分支）；右键：完整操作菜单":"Click: update-merge with its remote (current branch not switched); right-click: full menu","该分支领先远程对应分支 ":"This branch is ahead of its remote by "," 个提交（未推送）":" commit(s) (unpushed)","该分支落后远程对应分支 ":"This branch is behind its remote by "," 个提交，点击直接更新此分支（不切换分支）":" commit(s) — click to update it in place (branch not switched)","更新合并此分支与同名远程分支（不切换当前分支）":"Update-merge this branch with its remote (current branch not switched)","推送此分支到远程 origin":"Push this branch to origin","推送当前分支到远程":"Push the current branch to remote","更多操作（同右键菜单）":"More actions (same as context menu)","无匹配分支":"No matching branch","切换分支":"Switch branch","确认切换到分支 ":"Switch to branch ","切换":"Switch","后端仓库":"Backend repository","前端仓库":"Frontend repository","指定目录":"Custom directory","输入本地 Git 仓库绝对路径":"Absolute path of a local Git repository","打开":"Open","跟踪 ":"Tracking ","本地领先远程":"Local ahead of remote","本地落后远程":"Local behind remote","进行中: ":"In progress: ","中止合并":"Abort merge","确认中止当前正在进行的 Merge？":"Abort the in-progress merge?","中止变基":"Abort rebase","确认中止当前正在进行的 Rebase？":"Abort the in-progress rebase?","抓取 Fetch":"Fetch","抓取":"Fetch","把仓库所有本地分支分别与它同名的远程分支(origin/分支名)更新并合并（各自独立，不切换当前分支）":"Update-merge every local branch with its same-name remote (origin/<branch>), independently, without switching the current branch","更新合并":"Update-merge","拉取":"Pull","推送":"Push","新分支":"New branch","合并":"Merge","变基":"Rebase","标签":"Tag","贮藏":"Stash","本地变更":"Local changes","刷新":"Refresh","仓库规范提示：":"Repository policy note: ","正在执行：":"Running: ","（如远程推送/拉取涉及网络传输，请稍候…）":" (remote push/pull may take a moment…)","分支与标签":"Branches & tags"," 本地":" local","搜索分支/标签…":"Search branches/tags…","本地分支 ":"Local branch ","远程分支 ":"Remote branch ","标签 ":"Tag ","本地分支":"Local branches","远程分支":"Remote branches","拉取更新":"Pull updates","推送此分支到远程":"Push this branch to remote","合并此分支到当前分支":"Merge this branch into the current branch","更多分支操作（重命名、变基、删除、删除远程分支等）":"More branch actions (rename, rebase, delete, delete remote…)","更多操作 ⋯":"More ⋯","提交历史":"Commit history","当前 HEAD":"Current HEAD","选中分支：":"Selected branch: ","未选":"None","全部本地与远程分支":"All local & remote branches","清除筛选":"Clear filters","文本 / 提交号 / 分支标签筛选…":"Filter by text / SHA / branch/tag…","全部作者":"All authors","日期：不限":"Date: any","近 1 周":"Last week","近 1 个月":"Last month","近 3 个月":"Last 3 months","自定义起始日 →":"Custom since →","按文件路径筛选（仓库内相对路径）":"Filter by file path (repo-relative)","正在读取提交历史…":"Loading commit history…","没有符合筛选条件的提交":"No commits match the filters","加载更早提交…":"Load earlier commits…","提交详情与逐文件 Diff":"Commit details & per-file diff","文件 Diff":"File diff","优选":"Cherry-pick","回退":"Revert","重置":"Reset","打标签":"Tag","父 ":"Parent ","关闭":"Close","点击左侧任意提交查看逐文件行级 Diff；或点击顶部「本地变更」查看未提交修改。":"Click any commit on the left for per-file diffs, or open \"Local changes\" above for uncommitted edits.","该文件无文本补丁内容（可能是二进制或无变更）。":"No text patch for this file (binary or unchanged).","本地变更与提交":"Local changes & commit","工作区很干净，没有未提交的文件改动。":"The worktree is clean — no uncommitted changes.","冲突文件（需先解决）":"Conflicted files (resolve first)","已暂存更改 (Staged)":"Staged changes","未暂存更改 (Unstaged)":"Unstaged changes","未跟踪文件 (Untracked)":"Untracked files","暂存文件":"Stage files","暂存全部":"Stage all","取消暂存":"Unstage","全部取消暂存":"Unstage all","丢弃本地改动":"Discard local changes","确认丢弃所选分组的文件改动？此操作不可恢复！":"Discard the selected group's file changes? This cannot be undone!","丢弃改动":"Discard changes","丢弃":"Discard","（点击查看行级 diff）":" (click for line diff)","暂存":"Stage","点击左侧文件名预览行级 Diff；勾选文件后可只提交勾选部分（留空则提交已暂存文件）。":"Click a file on the left to preview its diff; check files to commit only those (empty selection commits staged files).","提交说明（Git Hooks 正常执行，不会绕过 check-merge-loss）":"Commit message (Git hooks run normally; check-merge-loss is never bypassed)","例如：fix(app-module): 修复某业务逻辑":"e.g. fix(app-module): fix a business logic bug","--amend 修订上次提交":"--amend last commit","提交后推送到远程":"Push after commit","请先勾选文件":"Check files first","暂存勾选":"Stage checked","新建 / 检出分支":"New / check out branch","创建 Git 标签":"Create Git tag","合并分支 (Merge)":"Merge branch","变基 (Rebase)":"Rebase","推送到远程 (Push)":"Push to remote","拉取更新 (Pull)":"Pull updates","重置分支 (Reset)":"Reset branch","优选提交 (Cherry-pick)":"Cherry-pick commits","反向回退 (Revert)":"Revert","贮藏管理 (Stash)":"Stash manager","重命名分支 (Rename)":"Rename branch","新分支名称":"New branch name","如 feat/my-feature":"e.g. feat/my-feature","起点分支 / 提交（Start point）":"Start point (branch / commit)","\n将推送 ":"\nWill push ","\n提示：该分支本地还有 ":"\nNote: this branch also has ","\n当前检出分支保持为 ":"\nThe current checked-out branch stays ","\n（若提示本地改动会被覆盖，请先提交或贮藏未提交改动）":"\n(If it says local changes would be overwritten, commit or stash them first)","\n本地分支：":"\nLocal branch: ","\n目标远程分支：":"\nTarget remote branch: ","Git 提交历史":"Git History","任务与日志":"Tasks & Logs","路径与参数配置":"Paths & Settings","改用干净 worktree 模式打包远程代码":"Switch to clean-worktree mode to build remote code","重新检查工作区":"Re-inspect workspace","本地打包引擎":"Local build engine","运行中":"Running","连接中…":"Connecting…"," · 本机服务":" · local service","默认打包分支":"Default build branch","当前生效：":"Effective: ","可在下方切换并保存":"Switch and save below","当前工作区":"Current workspace","干净 worktree 模式":"Clean worktree mode"," 个项目有未提交改动":" project(s) with uncommitted changes","工作区干净":"Worktree clean","待检查":"Not inspected","留空时使用远端干净隔离 worktree 打包":"When empty, builds run in a clean isolated worktree of the remote code","最近成功构建":"Latest successful build","暂无成功记录":"No successful build yet","打开该构建的任务详情与日志":"Open this build's task details & logs","工作区与默认打包分支":"Workspace & default build branch","分支列表实时来自远程仓库，可直接下拉选择或搜索":"Branches come live from the remote; pick from the dropdown or search","默认打包分支（保存后全局生效）":"Default build branch (applies globally once saved)","生效：":"Effective: ","选择或输入默认分支":"Pick or type the default branch","设为默认分支":"Set as default branch","保存后立即写入用户配置，作为对话工具与面板默认分支。":"Saved immediately to the user config as the default branch for Agent tools and the panel.","工作区目录（可选）":"Workspace directory (optional)","留空 = 干净隔离 worktree 打包远端代码":"Empty = build remote code in a clean isolated worktree","检查":"Inspect","清空路径，使用干净 worktree 打包远端已提交代码":"Clear the path and build committed remote code in a clean worktree","干净模式":"Clean mode","工作区检查报错：":"Workspace inspection error: ","工作区路径已修改，点击右侧「检查」查看最新分支与未提交改动状态。":"Workspace path changed — click \"Inspect\" to see the latest branch and dirty status.","目录未找到":"Directory not found","有未提交改动":"Has uncommitted changes","依赖已装":"Dependencies installed","需装依赖":"Dependencies missing","选择打包环境与构建内容":"Build environment & contents","test · 测试打包":"test · test build","prod · 生产打包":"prod · production build","生产打包仅允许生产分支（":"Production builds only allow the production branch (","），归档与独立分支会被策略拒绝。":"); archived and independent branches are rejected by policy.","后端打包":"Backend build","打包后端":"Include backend","不打包后端":"Skip backend","后端打包分支（直接选择或搜索）":"Backend build branch (pick or search)","选择后端分支":"Select backend branch","已选 ":"Selected "," 个模块":" module(s)","不勾 = 全部模块":"None checked = all modules","全部模块":"All modules","全选":"Select all","本次跳过后端打包。选好分支或点击右上角「打包后端」即可加入。":"Backend build is skipped this time. Pick a branch or click \"Include backend\" to add it.","前端打包":"Frontend build","打包前端":"Include frontend","启用前端打包":"Enable frontend build","前端打包分支（选择分支会自动启用前端打包）":"Frontend build branch (picking one enables the frontend build)","选择前端分支":"Select frontend branch","✓ 已加入本次构建 · Windows 自动用 build:win，macOS/Linux 自动用 build（按 OS 自动匹配脚本）":"✓ Added to this build · Windows uses build:win, macOS/Linux use build (matched by OS automatically)","本次暂不打包前端（前端代码未改动时可跳过）。选上面分支或点「启用前端打包」即加入。":"Frontend build is skipped this time (safe when frontend code is unchanged). Pick a branch above or click \"Enable frontend build\" to add it.","启动中… (":"Starting… (","开始打包":"Start build","预演中… (":"Previewing… (","预览打包命令":"Preview build commands","当前模式：本地工作区打包（请留意未提交改动提示）":"Mode: local workspace build (watch the uncommitted-changes warnings)","当前模式：干净 worktree 打包远程已提交代码":"Mode: clean-worktree build of committed remote code","打包命令预演（不执行构建）":"Build command preview (nothing is executed)","已复制预演命令":"Preview commands copied","复制失败，请手动选中复制":"Copy failed — please select and copy manually","复制命令":"Copy commands","后端 ":"Backend ","前端 ":"Frontend ","构建历史":"Build history","暂无构建记录，去「打包工作台」发起一次吧":"No builds yet — start one from the Build Workbench","最近一次成功构建默认保留，不可删除":"The latest successful build is always kept","最近成功 · 保留":"Latest success · kept","构建仍在进行中，必须保留，不能删除":"Build still in progress — must be kept","进行中 · 保留":"In progress · kept","删除此历史构建记录及其产物目录（不可恢复）":"Delete this build record and its artifact directory (irreversible)","删除历史构建 ":"Delete build ","后端(":"Backend (","构建详情与实时日志":"Build details & live logs","最近成功 · 默认保留":"Latest success · always kept","拉到底部":"Scroll to bottom","在浏览器中下载该任务的完整构建日志":"Download the full build log in the browser","下载日志":"Download log","产物目录":"Artifacts folder","物料包":"Bundle","删除中…":"Deleting…","取消构建":"Cancel build","失败原因：":"Failure reason: ","正在加载日志…":"Loading logs…","请选择左侧任务查看日志与产物":"Select a build on the left to view logs and artifacts","构建产物（":"Artifacts (","在浏览器中下载该物料":"Download this artifact in the browser","下载":"Download","已复制产物路径：":"Artifact path copied: ","复制失败，请手动选中路径复制":"Copy failed — please select the path and copy manually","复制":"Copy","？\n（当前工作区若有未提交改动冲突，git 会保护现场拒绝切换）":"?\n(git refuses if uncommitted changes would conflict)","，与「更新此分支」不同）":", unlike \"update this branch\")","（不切换分支）":" (branch not switched)","？\n会执行 git push ":"?\nIt runs git push "," 个提交）✓\n未切换分支：当前仍在 ":" commits) ✓\nBranch not switched: still on ","对比对象是该分支自身的远程对应分支（不是当前分支）：\n• 本地分支 ":"The comparison is against this branch's own remote counterpart (not the current branch):\n• Local branch "," 个未推送提交\n• 远程 ":" unpushed commit(s)\n• Remote "," 个新提交\n\n选择「以远程为准更新」会把本地分支 ":" new commit(s)\n\nChoosing \"Update to remote\" resets the local branch "," 个新提交，无法直接快进。\n请选择合并方式（只涉及当前分支与 ":" new commit(s); fast-forward is impossible.\nChoose how to integrate (only the current branch and ","确认推送以下分支到远程？\n远程仓库：":"Push the following branch to the remote?\nRemote: ","\n单击：更新合并该分支（对应同名远程分支，不切换当前分支）；右键：完整操作菜单":"\nClick: update-merge with its remote (current branch not switched); right-click: full menu","当前检出分支":"Current branch","创建后立即切换":"Switch immediately after creating","跟踪远程上游 (--track)":"Track remote upstream (--track)","原分支名":"Original branch name","输入新分支名":"Enter the new branch name","标签名称":"Tag name","如 v1.0.0":"e.g. v1.0.0","目标提交（留空为 HEAD）":"Target commit (blank = HEAD)","附注信息（填写则创建带注释标签 -a）":"Annotation (if filled, creates an annotated tag -a)","将来源分支合入当前分支：":"Merge the source branch into the current branch:","来源分支（本地或远程，如 main-dev）":"Source branch (local or remote, e.g. main)","输入或选择来源分支":"Type or pick a source branch","仅快进 (--ff-only)":"Fast-forward only (--ff-only)","强制生成合并提交 (--no-ff)":"Force a merge commit (--no-ff)","我已确认合并方向（覆盖分支方向保护提示）":"I confirm the merge direction (overrides the direction guard)","变基到目标分支 / 提交（onto）":"Rebase onto target branch / commit (onto)","拉取模式":"Pull mode","仅快进 (--ff-only，最安全)":"Fast-forward only (--ff-only, safest)","合并拉取 (--no-rebase)":"Merge pull (--no-rebase)","变基拉取 (--rebase)":"Rebase pull (--rebase)","远程名称":"Remote name","要推送的本地分支":"Local branch to push","目标远程分支名（默认同本地分支名）":"Target remote branch name (defaults to the local name)","设置上游 (--set-upstream)":"Set upstream (--set-upstream)","安全强推 (--force-with-lease，main-dev 禁用)":"Safe force-push (--force-with-lease; disabled on the production branch)","重置模式（目标 ":"Reset mode (target ","--soft 保留工作区与暂存区":"--soft keep worktree & index","--mixed 保留工作区（默认）":"--mixed keep worktree (default)","--hard 丢弃工作区改动":"--hard discard worktree changes","将优选提交 ":"Cherry-pick commit "," 到当前分支（":" onto the current branch (","提交来源于测试集成分支":"The commit comes from the integration branch","将对提交 ":"Create a reverse commit for "," 生成一个反向提交来撤销其改动，不改写历史。":" to undo its changes without rewriting history.","保存当前工作区改动为新贮藏":"Save current worktree changes as a new stash","贮藏备注（可选）":"Stash note (optional)","保存贮藏":"Save stash","包含未跟踪文件":"Include untracked files","贮藏列表 (":"Stashes (","暂无贮藏":"No stashes","应用贮藏":"Apply stash","应用":"Apply","弹出贮藏":"Pop stash","弹出":"Pop","删除贮藏":"Delete stash","确认删除贮藏记录 ":"Delete stash record ","执行中…":"Running…","确认执行":"Confirm","」相对当前分支领先的提交（共 ":"\" commits ahead of the current branch ("," 个）":" in total)","当前分支已包含该分支的全部提交（或两者一致）。":"The current branch already contains all of its commits (or they are identical).","加载打包中心状态失败：":"Failed to load build-center status: ","日志连接暂时中断：":"Log connection interrupted: ","（自动重试中）":" (auto-retrying)","工作区检查失败：":"Workspace inspection failed: ","请先选择一个默认分支":"Pick a default branch first","默认打包分支已设为「":"Default build branch set to \"","保存默认分支失败：":"Failed to save the default branch: ","请至少开启后端或前端一项构建":"Enable at least the backend or frontend build","预演未通过：":"Preview failed: ","构建已开始（任务 ":"Build started (task ","），下方实时跟踪日志与产物。":"); live logs and artifacts stream below.","创建构建任务失败：":"Failed to create the build task: ","取消失败：":"Cancel failed: ","该构建任务受保留规则保护，不能删除":"This build is protected by the retention rule and cannot be deleted","删除历史构建":"Delete build history","确认删除历史构建 ":"Delete build "," 及其产物吗？\n将永久删除该任务记录与整个产物目录（含日志、JAR、完整物料包等），不可恢复。\n保留规则：最近一次成功构建与进行中的任务会保留；失败/已取消的已结束任务可删除。":" and its artifacts?\nThis permanently deletes the task record and its whole artifact directory (logs, JARs, full bundles, etc.) and cannot be undone.\nRetention rule: the latest successful build and in-progress tasks are always kept; failed/cancelled finished builds can be deleted.","删除构建与产物":"Delete build & artifacts","已删除历史构建 ":"Deleted build "," 及其产物。":" and its artifacts.","删除历史构建失败：":"Failed to delete build history: ","当前环境无法唤起文件管理器，请复制路径手动打开":"Cannot open a file manager in this environment; copy the path and open it manually","已定位物料压缩包：":"Bundle archive located: ","打开产物失败：":"Failed to open artifacts: ","离开配置页签":"Leave settings tab","「路径与参数配置」有未保存的修改，确定要离开吗？":"\"Paths & settings\" has unsaved changes. Leave anyway?","离开":"Leave","后端":"Backend","前端":"Frontend"," 当前就在目标分支 ":" is already on the target branch "," 且存在未提交改动——本地模式下这些未提交改动也会被打进包里！":" with uncommitted changes — in local mode those changes are included in the build!"," 当前在 ":" is currently on "," 且有未提交改动，切换到 ":" with uncommitted changes; switching to "," 会被后端拒绝（409）以保护现场。建议先提交/stash，或点击「干净模式打包」。":" will be refused by the backend (409) to protect the worktree. Commit/stash first, or use \"Clean-mode build\".","完成一次成功构建后会在这里显示":"Shows here after the first successful build","本地打包引擎运行中":"Local build engine running","正在连接打包引擎…":"Connecting to build engine…","内部端口 ":"Internal port ","默认 ":"Default ","刷新中…":"Refreshing…","刷新状态":"Refresh status","打包工作台":"Build Workbench"};
+    const RC_LANG_KEY = "rc-lang";
+    function rcDetectLang() { try { const saved = window.localStorage.getItem(RC_LANG_KEY); if (saved === "zh" || saved === "en") return saved; } catch {} return (typeof navigator !== "undefined" && /^en/i.test(navigator.language || "")) ? "en" : "zh"; }
+    let rcLang = rcDetectLang();
+    function tRc(zh) { if (rcLang !== "en") return zh; const en = RC_EN[zh]; return en === undefined ? zh : en; }
+    function setRcLang(lang) { rcLang = (lang === "en") ? "en" : "zh"; try { window.localStorage.setItem(RC_LANG_KEY, rcLang); } catch {} try { window.dispatchEvent(new CustomEvent("rc-lang-change")); } catch {} }
+
 
     const API_BASE = (typeof document !== "undefined" && document.baseURI ? new URL("dsh-release-center/api", document.baseURI).href : "/dsh-release-center/api").replace(/\/+$/, "");
     const CSS = [
@@ -321,17 +329,17 @@ window.__ModuleLoader__.load({
 
     function policyStyle(label) {
       const s = label || "";
-      if (s.includes("生产")) return { background: T.brandBg, color: T.brand };
-      if (s.includes("归档")) return { background: T.mutedBg, color: T.dim };
-      if (s.includes("独立")) return { background: T.warnBg, color: T.warn };
+      if (s.includes(tRc("生产"))) return { background: T.brandBg, color: T.brand };
+      if (s.includes(tRc("归档"))) return { background: T.mutedBg, color: T.dim };
+      if (s.includes(tRc("独立"))) return { background: T.warnBg, color: T.warn };
       return { background: T.okBg, color: T.ok };
     }
     function statusMeta(st) {
-      if (st === "success") return { text: "成功", bg: T.okBg, color: T.ok, dot: T.ok, pulse: false, glow: "0 4px 12px -6px color-mix(in srgb, var(--dsw-alias-state-success-primary) 55%, transparent)" };
-      if (st === "failed") return { text: "失败", bg: T.errBg, color: T.err, dot: T.err, pulse: false, glow: "0 4px 12px -6px color-mix(in srgb, var(--dsw-alias-state-error-primary) 55%, transparent)" };
-      if (st === "cancelled") return { text: "已取消", bg: "linear-gradient(135deg, color-mix(in srgb, var(--dsw-alias-label-tertiary) 18%, transparent), color-mix(in srgb, var(--dsw-alias-label-tertiary) 6%, var(--dsw-alias-bg-base)))", color: T.sub, dot: T.dim, pulse: false };
-      if (st === "cancel_requested") return { text: "取消中", bg: T.warnBg, color: T.warn, dot: T.warn, pulse: true, glow: "0 4px 12px -6px color-mix(in srgb, var(--dsw-alias-state-warn-primary, var(--dsw-alias-brand-primary)) 50%, transparent)" };
-      return { text: st === "queued" ? "排队中" : "构建中", bg: T.brandBg, color: T.brand, dot: T.brand, pulse: true, glow: "0 4px 12px -6px color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, transparent)" };
+      if (st === "success") return { text: tRc("成功"), bg: T.okBg, color: T.ok, dot: T.ok, pulse: false, glow: "0 4px 12px -6px color-mix(in srgb, var(--dsw-alias-state-success-primary) 55%, transparent)" };
+      if (st === "failed") return { text: tRc("失败"), bg: T.errBg, color: T.err, dot: T.err, pulse: false, glow: "0 4px 12px -6px color-mix(in srgb, var(--dsw-alias-state-error-primary) 55%, transparent)" };
+      if (st === "cancelled") return { text: tRc("已取消"), bg: "linear-gradient(135deg, color-mix(in srgb, var(--dsw-alias-label-tertiary) 18%, transparent), color-mix(in srgb, var(--dsw-alias-label-tertiary) 6%, var(--dsw-alias-bg-base)))", color: T.sub, dot: T.dim, pulse: false };
+      if (st === "cancel_requested") return { text: tRc("取消中"), bg: T.warnBg, color: T.warn, dot: T.warn, pulse: true, glow: "0 4px 12px -6px color-mix(in srgb, var(--dsw-alias-state-warn-primary, var(--dsw-alias-brand-primary)) 50%, transparent)" };
+      return { text: st === "queued" ? tRc("排队中") : tRc("构建中"), bg: T.brandBg, color: T.brand, dot: T.brand, pulse: true, glow: "0 4px 12px -6px color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, transparent)" };
     }
     function fmtSize(n) {
       if (!n) return "0 B";
@@ -352,7 +360,7 @@ window.__ModuleLoader__.load({
           signal: ctrl.signal,
           body: JSON.stringify(body || {}),
         });
-        const data = await res.json().catch(() => ({ ok: false, error: "响应解析失败 HTTP " + res.status }));
+        const data = await res.json().catch(() => ({ ok: false, error: tRc("响应解析失败 HTTP ") + res.status }));
         if (!res.ok || data.ok === false) {
           const err = new Error(typeof data.error === "string" ? data.error : JSON.stringify(data.error || ("HTTP " + res.status)));
           err.status = res.status;
@@ -360,7 +368,7 @@ window.__ModuleLoader__.load({
         }
         return data.data;
       } catch (e) {
-        if (e && e.name === "AbortError") throw new Error("请求超时（超过 " + Math.round(timeoutMs / 1000) + " 秒），请稍后重试或检查服务状态");
+        if (e && e.name === "AbortError") throw new Error(tRc("请求超时（超过 ") + Math.round(timeoutMs / 1000) + tRc(" 秒），请稍后重试或检查服务状态"));
         throw e;
       } finally { clearTimeout(timer); }
     }
@@ -419,17 +427,17 @@ window.__ModuleLoader__.load({
           },
             h("span", { style: { display: "flex", alignItems: "center", gap: 8, minWidth: 0, overflow: "hidden" } },
               h(Icon, { name: "branch", size: 14 }),
-              h("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: value ? 600 : 400, color: value ? "var(--dsw-alias-label-primary)" : "var(--dsw-alias-label-tertiary)" } }, value || placeholder || "选择分支")
+              h("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: value ? 600 : 400, color: value ? "var(--dsw-alias-label-primary)" : "var(--dsw-alias-label-tertiary)" } }, value || placeholder || tRc("选择分支"))
             ),
             h("span", { style: { color: "var(--dsw-alias-label-secondary)" } }, h(Icon, { name: "chevron", size: 14 }))
           ),
-          onRefresh && h("button", { type: "button", className: "rc-btn", title: "重新拉取远程分支列表", onClick: onRefresh, disabled: loading, style: { padding: "0 10px" } },
+          onRefresh && h("button", { type: "button", className: "rc-btn", title: tRc("重新拉取远程分支列表"), onClick: onRefresh, disabled: loading, style: { padding: "0 10px" } },
             h("span", { className: loading ? "rc-spin" : "", style: { display: "inline-flex" } }, h(Icon, { name: "refresh", size: 14 })))
         ),
         open && h("div", { className: "rc-branch-pop" },
           h("div", { className: "rc-branch-head" },
             h("div", { style: { position: "relative" } },
-              h("input", { autoFocus: true, className: "rc-input", style: { paddingLeft: 32, paddingTop: 7, paddingBottom: 7 }, placeholder: "搜索分支名称（或输入新分支名回车）", value: q, onChange: e => setQ(e.target.value), onKeyDown: e => {
+              h("input", { autoFocus: true, className: "rc-input", style: { paddingLeft: 32, paddingTop: 7, paddingBottom: 7 }, placeholder: tRc("搜索分支名称（或输入新分支名回车）"), value: q, onChange: e => setQ(e.target.value), onKeyDown: e => {
                 if (e.key === "Enter" && q.trim()) { onChange(q.trim()); setOpen(false); }
                 if (e.key === "Escape") setOpen(false);
               } }),
@@ -437,7 +445,7 @@ window.__ModuleLoader__.load({
             )
           ),
           h("div", { className: "rc-scroll rc-branch-list" },
-            filtered.length === 0 && h("div", { style: { padding: "12px 10px", fontSize: 12, color: "var(--dsw-alias-label-tertiary)" } }, list.length ? "无匹配分支（可回车使用输入的分支名）" : "正在加载分支列表…（也可直接输入分支名后按 Enter）"),
+            filtered.length === 0 && h("div", { style: { padding: "12px 10px", fontSize: 12, color: "var(--dsw-alias-label-tertiary)" } }, list.length ? tRc("无匹配分支（可回车使用输入的分支名）") : tRc("正在加载分支列表…（也可直接输入分支名后按 Enter）")),
             filtered.map(b => {
               const isArchive = (b.branch || "").startsWith("archive/");
               return h("div", {
@@ -452,11 +460,11 @@ window.__ModuleLoader__.load({
                     b.sha && h("div", { style: { fontSize: 10.5, color: "var(--dsw-alias-label-secondary)", marginTop: 2, fontFamily: "monospace", opacity: 0.85 } }, String(b.sha).slice(0, 8))
                   )
                 ),
-                h("span", { className: "rc-pill", style: { ...policyStyle(b.policy_label), fontSize: 10.5, padding: "1px 8px" } }, b.policy_label || "分支")
+                h("span", { className: "rc-pill", style: { ...policyStyle(b.policy_label), fontSize: 10.5, padding: "1px 8px" } }, b.policy_label || tRc("分支"))
               );
             }),
             q.trim() && !exactMatch && h("div", { className: "rc-branch-item", onClick: () => { onChange(q.trim()); setOpen(false); }, style: { borderTop: "1px solid var(--dsw-alias-border-l2)", marginTop: 4 } },
-              h("span", { style: { fontSize: 12.5, fontWeight: 600, display: "flex", alignItems: "center", gap: 6, color: T.brand } }, h(Icon, { name: "branch", size: 13 }), "使用分支名：" + q.trim())
+              h("span", { style: { fontSize: 12.5, fontWeight: 600, display: "flex", alignItems: "center", gap: 6, color: T.brand } }, h(Icon, { name: "branch", size: 13 }), tRc("使用分支名：") + q.trim())
             )
           )
         )
@@ -464,33 +472,33 @@ window.__ModuleLoader__.load({
     }
 
     const CONFIG_GROUPS = [
-      { title: "路径与目录", icon: "folder", fields: [
-        { key: "workspace_dir", label: "默认工作区目录", placeholder: "如 D:/workspace/demo（留空走干净 worktree 打包）" },
-        { key: "data_dir", label: "数据与产物存放根目录", placeholder: "默认 ~/.release-center-plugin/data" },
-        { key: "default_branch", label: "默认打包分支（可在工作台一键选择）", placeholder: "如 feat-integration-test" },
-        { key: "port", label: "内部服务端口（默认 18765）", placeholder: "18765", type: "number" },
-        { key: "backend_dir_name", label: "后端子目录名", placeholder: "data-platform-server" },
-        { key: "frontend_dir_name", label: "前端子目录名", placeholder: "data-platform-ui-admin" },
+      { title: tRc("路径与目录"), icon: "folder", fields: [
+        { key: "workspace_dir", label: tRc("默认工作区目录"), placeholder: tRc("如 D:/workspace/demo（留空走干净 worktree 打包）") },
+        { key: "data_dir", label: tRc("数据与产物存放根目录"), placeholder: tRc("默认 ~/.release-center-plugin/data") },
+        { key: "default_branch", label: tRc("默认打包分支（可在工作台一键选择）"), placeholder: tRc("如 feat-integration-test") },
+        { key: "port", label: tRc("内部服务端口（默认 18765）"), placeholder: "18765", type: "number" },
+        { key: "backend_dir_name", label: tRc("后端子目录名"), placeholder: "data-platform-server" },
+        { key: "frontend_dir_name", label: tRc("前端子目录名"), placeholder: "data-platform-ui-admin" },
       ]},
-      { title: "Maven / JDK 工具链", icon: "server", fields: [
-        { key: "maven_repo", label: "Maven 本地仓库路径", placeholder: "如 D:/Users/hulin/.m2/repository" },
-        { key: "maven_extra_args", label: "Maven 额外参数", placeholder: "-o -llr -T 4" },
-        { key: "java_home", label: "JDK 路径（JAVA_HOME）", placeholder: "如 D:/Users/hulin/.jdks/corretto-1.8.0_512" },
-        { key: "maven_jvm_opts", label: "Maven JVM 参数（MAVEN_OPTS）", placeholder: "如 -Xmx1536m" },
-        { key: "maven_bin", label: "Maven 命令或路径", placeholder: "mvn（Windows 自动用 mvn.cmd）" },
-        { key: "use_maven_settings", type: "switch", label: "使用内置 maven-settings.xml（私服镜像）" },
-        { key: "maven_test_skip", type: "switch", label: "打包时跳过测试编译与执行（-Dmaven.test.skip=true，避免残留测试文件导致打包失败）" },
+      { title: tRc("Maven / JDK 工具链"), icon: "server", fields: [
+        { key: "maven_repo", label: tRc("Maven 本地仓库路径"), placeholder: tRc("如 D:/maven-repo") },
+        { key: "maven_extra_args", label: tRc("Maven 额外参数"), placeholder: "-o -llr -T 4" },
+        { key: "java_home", label: tRc("JDK 路径（JAVA_HOME）"), placeholder: tRc("如 D:/jdks/corretto-8") },
+        { key: "maven_jvm_opts", label: tRc("Maven JVM 参数（MAVEN_OPTS）"), placeholder: tRc("如 -Xmx1536m") },
+        { key: "maven_bin", label: tRc("Maven 命令或路径"), placeholder: tRc("mvn（Windows 自动用 mvn.cmd）") },
+        { key: "use_maven_settings", type: "switch", label: tRc("使用内置 maven-settings.xml（私服镜像）") },
+        { key: "maven_test_skip", type: "switch", label: tRc("打包时跳过测试编译与执行（-Dmaven.test.skip=true，避免残留测试文件导致打包失败）") },
       ]},
-      { title: "前端脚本与运行环境", icon: "layers", fields: [
-        { key: "frontend_pm", label: "前端包管理器", type: "select", options: ["auto", "pnpm", "npm"] },
-        { key: "frontend_build_script", label: "前端测试脚本名（留空按系统选）", placeholder: "Windows: build:win / 其他: build" },
-        { key: "frontend_prod_script", label: "前端生产脚本名（留空按系统选）", placeholder: "Windows: prod:win / 其他: prod" },
-        { key: "pnpm_bin", label: "pnpm 命令或路径", placeholder: "pnpm" },
-        { key: "npm_bin", label: "npm 命令或路径", placeholder: "npm" },
-        { key: "python_bin", label: "Python 解释器路径（留空自动检测）", placeholder: "python 或 python3 绝对路径" },
+      { title: tRc("前端脚本与运行环境"), icon: "layers", fields: [
+        { key: "frontend_pm", label: tRc("前端包管理器"), type: "select", options: ["auto", "pnpm", "npm"] },
+        { key: "frontend_build_script", label: tRc("前端测试脚本名（留空按系统选）"), placeholder: tRc("Windows: build:win / 其他: build") },
+        { key: "frontend_prod_script", label: tRc("前端生产脚本名（留空按系统选）"), placeholder: tRc("Windows: prod:win / 其他: prod") },
+        { key: "pnpm_bin", label: tRc("pnpm 命令或路径"), placeholder: "pnpm" },
+        { key: "npm_bin", label: tRc("npm 命令或路径"), placeholder: "npm" },
+        { key: "python_bin", label: tRc("Python 解释器路径（留空自动检测）"), placeholder: tRc("python 或 python3 绝对路径") },
       ]},
-      { title: "网页端", icon: "terminal", fields: [
-        { key: "web_enabled", type: "switch", label: "启用浏览器网页端（默认开启；关闭后仍可在 DSH 面板与对话工具中使用，浏览器打开内部端口将显示禁用提示）" },
+      { title: tRc("网页端"), icon: "terminal", fields: [
+        { key: "web_enabled", type: "switch", label: tRc("启用浏览器网页端（默认开启；关闭后仍可在 DSH 面板与对话工具中使用，浏览器打开内部端口将显示禁用提示）") },
       ]},
     ];
 
@@ -535,7 +543,7 @@ window.__ModuleLoader__.load({
       async function save() {
         if (dirtyKeys.has("port")) {
           const p = Number(form.port);
-          if (!Number.isInteger(p) || p < 1024 || p > 65535) { setMsg("端口必须是 1024–65535 之间的整数（建议保留默认 18765）"); setMsgType("err"); return; }
+          if (!Number.isInteger(p) || p < 1024 || p > 65535) { setMsg(tRc("端口必须是 1024–65535 之间的整数（建议保留默认 18765）")); setMsgType("err"); return; }
         }
         setSaving(true); setMsg("");
         try {
@@ -545,9 +553,9 @@ window.__ModuleLoader__.load({
             if (k === "port") v = Number(v);
             values[k] = v;
           }
-          if (Object.keys(values).length === 0) { setMsg("没有需要保存的修改"); setMsgType("ok"); setSaving(false); return; }
+          if (Object.keys(values).length === 0) { setMsg(tRc("没有需要保存的修改")); setMsgType("ok"); setSaving(false); return; }
           const res = await runTool("rc_config_set", { values });
-          setMsg("✓ " + (res.note || "配置已保存并生效"));
+          setMsg("✓ " + (res.note || tRc("配置已保存并生效")));
           setMsgType("ok");
           initialRef.current = { ...form };
           setDirtyKeys(new Set());
@@ -558,23 +566,23 @@ window.__ModuleLoader__.load({
           }
           if (onSaved) await onSaved();
         } catch (e) {
-          setMsg("保存失败：" + e.message); setMsgType("err");
+          setMsg(tRc("保存失败：") + e.message); setMsgType("err");
         } finally { setSaving(false); }
       }
 
       async function reload() {
-        if (dirtyKeys.size > 0 && !(await uiConfirm({ title: "放弃未保存修改", message: "有未保存的配置修改，确定放弃并重新读取吗？", okText: "放弃修改" }))) return;
+        if (dirtyKeys.size > 0 && !(await uiConfirm({ title: tRc("放弃未保存修改"), message: tRc("有未保存的配置修改，确定放弃并重新读取吗？"), okText: tRc("放弃修改") }))) return;
         const nf = buildFormFrom(effective);
         initialRef.current = nf; setForm(nf); setDirtyKeys(new Set());
         if (onDirtyChange) onDirtyChange(false);
-        setMsg("已重新读取当前生效配置"); setMsgType("ok");
+        setMsg(tRc("已重新读取当前生效配置")); setMsgType("ok");
       }
 
       return h("div", null,
         h("div", { className: "rc-banner rc-banner-warn" },
           h("div", { style: { display: "flex", gap: 10, alignItems: "flex-start" } },
             h(Icon, { name: "shield", size: 17 }),
-            h("div", { className: "rc-banner-warn-inner" }, "所有参数保存在用户插件配置（~/.release-center-plugin/config.json），保存后 Agent 工具与本面板同时生效。工作区、Maven、前端脚本与网页端开关立即生效；端口、数据目录、仓库目录等启动参数保存后请重启本地打包服务（如正在构建，会在任务结束后由插件自动重启）。")
+            h("div", { className: "rc-banner-warn-inner" }, tRc("所有参数保存在用户插件配置（~/.release-center-plugin/config.json），保存后 Agent 工具与本面板同时生效。工作区、Maven、前端脚本与网页端开关立即生效；端口、数据目录、仓库目录等启动参数保存后请重启本地打包服务（如正在构建，会在任务结束后由插件自动重启）。"))
           )
         ),
         CONFIG_GROUPS.map(g => h("div", { className: "rc-card", key: g.title },
@@ -590,7 +598,7 @@ window.__ModuleLoader__.load({
                 );
               }
               return h("div", { className: "rc-field-card", key: f.key },
-                h("label", { className: "rc-label" }, f.label, dirtyKeys.has(f.key) ? h("span", { style: { color: "var(--dsw-alias-brand-primary)", marginLeft: 6 } }, "● 已修改") : null),
+                h("label", { className: "rc-label" }, f.label, dirtyKeys.has(f.key) ? h("span", { style: { color: "var(--dsw-alias-brand-primary)", marginLeft: 6 } }, tRc("● 已修改")) : null),
                 f.type === "select"
                   ? h("select", { className: "rc-select", value: form[f.key] || "auto", onChange: e => updateField(f.key, e.target.value) }, f.options.map(o => h("option", { key: o, value: o }, o)))
                   : h("input", { className: "rc-input", type: f.type || "text", value: form[f.key] !== undefined ? form[f.key] : "", placeholder: f.placeholder || "", onChange: e => updateField(f.key, e.target.value) })
@@ -600,10 +608,10 @@ window.__ModuleLoader__.load({
         )),
         h("div", { className: "rc-card", style: { position: "sticky", bottom: 0, boxShadow: "0 -6px 20px color-mix(in srgb, var(--dsw-alias-bg-base) 85%, transparent)" } },
           h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" } },
-            h("div", { style: { fontSize: 12.5, color: msg ? (msgType === "ok" ? T.ok : T.err) : "var(--dsw-alias-label-secondary)" } }, msg || (dirtyKeys.size ? "有 " + dirtyKeys.size + " 项参数已修改待保存" : "所有配置项与已生效参数一致")),
+            h("div", { style: { fontSize: 12.5, color: msg ? (msgType === "ok" ? T.ok : T.err) : "var(--dsw-alias-label-secondary)" } }, msg || (dirtyKeys.size ? tRc("有 ") + dirtyKeys.size + tRc(" 项参数已修改待保存") : tRc("所有配置项与已生效参数一致"))),
             h("div", { style: { display: "flex", gap: 10 } },
-              h("button", { className: "rc-btn", onClick: reload }, "重新读取"),
-              h("button", { className: "rc-btn-primary", disabled: saving || dirtyKeys.size === 0, onClick: save }, h(Icon, { name: "check", size: 15 }), saving ? "保存中…" : "保存配置")
+              h("button", { className: "rc-btn", onClick: reload }, tRc("重新读取")),
+              h("button", { className: "rc-btn-primary", disabled: saving || dirtyKeys.size === 0, onClick: save }, h(Icon, { name: "check", size: 15 }), saving ? tRc("保存中…") : tRc("保存配置"))
             )
           )
         )
@@ -728,11 +736,11 @@ window.__ModuleLoader__.load({
       return new Promise(resolve => {
         if (typeof _confirmSet !== "function") { resolve(false); return; }
         _confirmSet({
-          title: (opts && opts.title) || "请确认操作",
+          title: (opts && opts.title) || tRc("请确认操作"),
           message: (opts && opts.message) || "",
-          okText: (opts && opts.okText) || "确认",
+          okText: (opts && opts.okText) || tRc("确认"),
           altText: (opts && opts.altText) || "",
-          cancelText: (opts && opts.cancelText) || "取消",
+          cancelText: (opts && opts.cancelText) || tRc("取消"),
           danger: !!(opts && opts.danger),
           resolve,
         });
@@ -816,69 +824,69 @@ window.__ModuleLoader__.load({
       const remoteShort = localName;
       const isCur = kind === "local" && (b.head || name === curBranch);
       const items = [];
-      items.push({ label: (kind === "local" ? "本地分支：" : kind === "remote" ? "远程分支：" : "标签：") + name, icon: kind === "local" ? "branch" : "star", disabled: true, run: () => {} });
+      items.push({ label: (kind === "local" ? tRc("本地分支：") : kind === "remote" ? tRc("远程分支：") : tRc("标签：")) + name, icon: kind === "local" ? "branch" : "star", disabled: true, run: () => {} });
 
       if (kind === "tag") {
-        items.push({ label: "查看此标签提交", icon: "git", run: () => { setSelBranch(name); setScopeMode("branch"); } });
-        items.push({ label: "基于此标签新建分支…", icon: "branch", run: () => openModal("newBranch", { name: "", startPoint: name, checkoutNow: true, track: false }) });
+        items.push({ label: tRc("查看此标签提交"), icon: "git", run: () => { setSelBranch(name); setScopeMode("branch"); } });
+        items.push({ label: tRc("基于此标签新建分支…"), icon: "branch", run: () => openModal("newBranch", { name: "", startPoint: name, checkoutNow: true, track: false }) });
         items.push({ sep: true });
-        items.push({ label: "删除本地标签 " + name, icon: "x", danger: true, run: async () => { if (await uiConfirm({ title: "删除本地标签", message: "确认删除本地标签 " + name + "？（不影响远程标签）", danger: true, okText: "删除" })) doAction("tagDelete", { name, confirm: true }, "删除标签"); } });
+        items.push({ label: tRc("删除本地标签 ") + name, icon: "x", danger: true, run: async () => { if (await uiConfirm({ title: tRc("删除本地标签"), message: tRc("确认删除本地标签 ") + name + tRc("？（不影响远程标签）"), danger: true, okText: tRc("删除") })) doAction("tagDelete", { name, confirm: true }, tRc("删除标签")); } });
         return items;
       }
 
       if (kind === "local") {
         const cmpRef = b.compareRef || b.upstream || ("origin/" + name);
-        items.push({ label: "更新合并此分支与同名远程 " + cmpRef + (isCur ? "（当前分支更新工作区）" : "（不切换当前分支）"), icon: "refresh", badge: b.behind ? ("↓" + b.behind) : "已最新", run: () => doSyncBranch(name) });
-        items.push({ label: "推送此分支到远程 " + cmpRef, icon: "rocket", badge: b.ahead ? ("↑" + b.ahead) : "", run: async () => {
-          if (await uiConfirm({ title: "推送分支到远程", message: "将本地分支 " + name + " 推送到 " + cmpRef + "？" + (b.ahead ? "\n将推送 " + b.ahead + " 个未推送提交。" : ""), okText: "确认推送" })) doAction("push", { remote: cmpRef.split("/")[0], branch: name, setUpstream: true, confirm: true }, "推送分支");
+        items.push({ label: tRc("更新合并此分支与同名远程 ") + cmpRef + (isCur ? tRc("（当前分支更新工作区）") : tRc("（不切换当前分支）")), icon: "refresh", badge: b.behind ? ("↓" + b.behind) : tRc("已最新"), run: () => doSyncBranch(name) });
+        items.push({ label: tRc("推送此分支到远程 ") + cmpRef, icon: "rocket", badge: b.ahead ? ("↑" + b.ahead) : "", run: async () => {
+          if (await uiConfirm({ title: tRc("推送分支到远程"), message: tRc("将本地分支 ") + name + tRc(" 推送到 ") + cmpRef + "？" + (b.ahead ? tRc("\n将推送 ") + b.ahead + tRc(" 个未推送提交。") : ""), okText: tRc("确认推送") })) doAction("push", { remote: cmpRef.split("/")[0], branch: name, setUpstream: true, confirm: true }, tRc("推送分支"));
         } });
-        items.push({ label: "自定义推送选项…（改目标分支名 / 安全强推）", icon: "rocket", run: () => openModal("push", { remote: "origin", branch: name, dstBranch: name, setUpstream: true, force: false }) });
+        items.push({ label: tRc("自定义推送选项…（改目标分支名 / 安全强推）"), icon: "rocket", run: () => openModal("push", { remote: "origin", branch: name, dstBranch: name, setUpstream: true, force: false }) });
         items.push({ sep: true });
         if (!isCur) {
-          items.push({ label: "检出此分支（切换当前分支到 " + name + "）", icon: "check", run: async () => {
-            if (await uiConfirm({ title: "检出分支", message: "切换到分支 " + name + "？\n（当前工作区若有未提交改动冲突，git 会保护现场拒绝切换）", okText: "检出" })) doAction("checkout", { branch: name }, "检出分支");
+          items.push({ label: tRc("检出此分支（切换当前分支到 ") + name + "）", icon: "check", run: async () => {
+            if (await uiConfirm({ title: tRc("检出分支"), message: tRc("切换到分支 ") + name + tRc("？\n（当前工作区若有未提交改动冲突，git 会保护现场拒绝切换）"), okText: tRc("检出") })) doAction("checkout", { branch: name }, tRc("检出分支"));
           } });
         } else {
-          items.push({ label: "当前已检出的分支", icon: "check", disabled: true, run: () => {} });
+          items.push({ label: tRc("当前已检出的分支"), icon: "check", disabled: true, run: () => {} });
         }
-        items.push({ label: "查看此分支相对 " + cmpRef + " 多出的未推送提交", icon: "git", run: () => showBranchCommits(name, cmpRef) });
+        items.push({ label: tRc("查看此分支相对 ") + cmpRef + tRc(" 多出的未推送提交"), icon: "git", run: () => showBranchCommits(name, cmpRef) });
         items.push({ sep: true });
-        items.push({ header: "合并与变基（作用于当前分支 " + (curBranch || "") + "，与「更新此分支」不同）" });
+        items.push({ header: tRc("合并与变基（作用于当前分支 ") + (curBranch || "") + tRc("，与「更新此分支」不同）") });
         if (!isCur) {
-          items.push({ label: "直接合并本地 " + name + " 到当前分支（Merge）", icon: "merge", run: () => openModal("merge", { branch: name, ffOnly: false, noFf: false, allowDir: false }) });
-          items.push({ label: "当前分支变基到此分支（Rebase onto " + name + "）", icon: "branch", run: () => openModal("rebase", { onto: name }) });
+          items.push({ label: tRc("直接合并本地 ") + name + tRc(" 到当前分支（Merge）"), icon: "merge", run: () => openModal("merge", { branch: name, ffOnly: false, noFf: false, allowDir: false }) });
+          items.push({ label: tRc("当前分支变基到此分支（Rebase onto ") + name + "）", icon: "branch", run: () => openModal("rebase", { onto: name }) });
         }
-        items.push({ label: "基于此分支新建分支…", icon: "branch", run: () => openModal("newBranch", { name: "", startPoint: name, checkoutNow: true, track: false }) });
-        items.push({ label: "重命名此分支…", icon: "edit", disabled: isCur, run: () => openModal("renameBranch", { oldName: name, name: name }) });
+        items.push({ label: tRc("基于此分支新建分支…"), icon: "branch", run: () => openModal("newBranch", { name: "", startPoint: name, checkoutNow: true, track: false }) });
+        items.push({ label: tRc("重命名此分支…"), icon: "edit", disabled: isCur, run: () => openModal("renameBranch", { oldName: name, name: name }) });
         if (!isCur) {
           items.push({ sep: true });
-          items.push({ label: "删除本地分支（安全 -d）…", icon: "x", danger: true, run: async () => {
-            if (await uiConfirm({ title: "删除本地分支", message: "确认删除本地分支 " + name + "（未合并的分支 git 会拒绝）？", danger: true, okText: "删除分支" })) doAction("branchDelete", { name, force: false, confirm: true }, "删除分支");
+          items.push({ label: tRc("删除本地分支（安全 -d）…"), icon: "x", danger: true, run: async () => {
+            if (await uiConfirm({ title: tRc("删除本地分支"), message: tRc("确认删除本地分支 ") + name + tRc("（未合并的分支 git 会拒绝）？"), danger: true, okText: tRc("删除分支") })) doAction("branchDelete", { name, force: false, confirm: true }, tRc("删除分支"));
           } });
-          items.push({ label: "强制删除本地分支（-D）…", icon: "x", danger: true, run: async () => {
-            if (await uiConfirm({ title: "强制删除分支", message: "强制删除分支 " + name + " 可能会丢失未合并的提交！确认？", danger: true, okText: "强制删除" })) doAction("branchDelete", { name, force: true, confirm: true }, "强制删除分支");
+          items.push({ label: tRc("强制删除本地分支（-D）…"), icon: "x", danger: true, run: async () => {
+            if (await uiConfirm({ title: tRc("强制删除分支"), message: tRc("强制删除分支 ") + name + tRc(" 可能会丢失未合并的提交！确认？"), danger: true, okText: tRc("强制删除") })) doAction("branchDelete", { name, force: true, confirm: true }, tRc("强制删除分支"));
           } });
         }
       } else {
         const localExists = brLocalNames.includes(localName);
-        items.push({ label: "抓取此远程分支最新提交（git fetch " + name + "）", icon: "refresh", run: () => doPullBranch(name) });
+        items.push({ label: tRc("抓取此远程分支最新提交（git fetch ") + name + "）", icon: "refresh", run: () => doPullBranch(name) });
         if (localExists) {
-          items.push({ label: "更新合并本地同名分支 " + localName + " 与 " + name + "（不切换分支）", icon: "refresh", run: () => doSyncBranch(localName) });
+          items.push({ label: tRc("更新合并本地同名分支 ") + localName + tRc(" 与 ") + name + tRc("（不切换分支）"), icon: "refresh", run: () => doSyncBranch(localName) });
         }
-        items.push({ label: "推送当前分支到此远程分支 " + name + "…", icon: "rocket", run: () => openModal("push", { remote: remotePrefix, branch: curBranch || "main-dev", dstBranch: remoteShort, setUpstream: false, force: false }) });
+        items.push({ label: tRc("推送当前分支到此远程分支 ") + name + "…", icon: "rocket", run: () => openModal("push", { remote: remotePrefix, branch: curBranch || "main-dev", dstBranch: remoteShort, setUpstream: false, force: false }) });
         items.push({ sep: true });
-        items.push({ label: "检出为本地分支并跟踪（会切换分支）…", icon: "check", run: () => openModal("newBranch", { name: localName, startPoint: name, checkoutNow: true, track: true }) });
+        items.push({ label: tRc("检出为本地分支并跟踪（会切换分支）…"), icon: "check", run: () => openModal("newBranch", { name: localName, startPoint: name, checkoutNow: true, track: true }) });
         items.push({ sep: true });
-        items.push({ header: "合并与变基到当前分支 " + (curBranch || "") });
-        items.push({ label: "合并到当前分支（Merge " + name + "）", icon: "merge", run: () => openModal("merge", { branch: name, ffOnly: false, noFf: false, allowDir: false }) });
-        items.push({ label: "当前分支变基到此分支（Rebase onto " + name + "）", icon: "branch", run: () => openModal("rebase", { onto: name }) });
+        items.push({ header: tRc("合并与变基到当前分支 ") + (curBranch || "") });
+        items.push({ label: tRc("合并到当前分支（Merge ") + name + "）", icon: "merge", run: () => openModal("merge", { branch: name, ffOnly: false, noFf: false, allowDir: false }) });
+        items.push({ label: tRc("当前分支变基到此分支（Rebase onto ") + name + "）", icon: "branch", run: () => openModal("rebase", { onto: name }) });
         if (remoteShort !== "main-dev" && remoteShort !== "master") {
           items.push({ sep: true });
-          items.push({ label: "删除远程分支 " + name + "…", icon: "x", danger: true, run: async () => {
-            if (await uiConfirm({ title: "删除远程分支", message: "确认从远程删除分支 " + name + "？\n会执行 git push " + remotePrefix + " --delete " + remoteShort + "，协作者也会受影响！", danger: true, okText: "删除远程分支" })) doAction("deleteRemoteBranch", { remote: remotePrefix, branch: remoteShort, confirm: true }, "删除远程分支");
+          items.push({ label: tRc("删除远程分支 ") + name + "…", icon: "x", danger: true, run: async () => {
+            if (await uiConfirm({ title: tRc("删除远程分支"), message: tRc("确认从远程删除分支 ") + name + tRc("？\n会执行 git push ") + remotePrefix + " --delete " + remoteShort + tRc("，协作者也会受影响！"), danger: true, okText: tRc("删除远程分支") })) doAction("deleteRemoteBranch", { remote: remotePrefix, branch: remoteShort, confirm: true }, tRc("删除远程分支"));
           } });
         } else {
-          items.push({ label: "删除远程分支（基线分支受保护）", icon: "shield", disabled: true, run: () => {} });
+          items.push({ label: tRc("删除远程分支（基线分支受保护）"), icon: "shield", disabled: true, run: () => {} });
         }
       }
       return items;
@@ -887,14 +895,14 @@ window.__ModuleLoader__.load({
       const { curBranch, openModal, doAction, setScopeMode, setSelBranch } = env;
       return [
         { label: c.shortHash + " · " + String(c.subject || "").slice(0, 36) },
-        { label: "优选到当前分支（Cherry-pick）", icon: "git", run: () => openModal("cherryPick", { hash: c.hash, hashes: [c.hash], fromTest: curBranch === "feat-integration-test" }) },
-        { label: "回退此提交（Revert，生成反向提交）", icon: "refresh", run: () => openModal("revert", { hash: c.hash }) },
+        { label: tRc("优选到当前分支（Cherry-pick）"), icon: "git", run: () => openModal("cherryPick", { hash: c.hash, hashes: [c.hash], fromTest: curBranch === "feat-integration-test" }) },
+        { label: tRc("回退此提交（Revert，生成反向提交）"), icon: "refresh", run: () => openModal("revert", { hash: c.hash }) },
         { sep: true },
-        { label: "重置当前分支到此提交…", icon: "branch", run: () => openModal("reset", { hash: c.hash, mode: "mixed" }) },
-        { label: "基于此提交新建分支…", icon: "branch", run: () => openModal("newBranch", { name: "", startPoint: c.hash, checkoutNow: true, track: false }) },
-        { label: "在此提交上创建标签…", icon: "star", run: () => openModal("tag", { name: "", message: "", hash: c.hash }) },
+        { label: tRc("重置当前分支到此提交…"), icon: "branch", run: () => openModal("reset", { hash: c.hash, mode: "mixed" }) },
+        { label: tRc("基于此提交新建分支…"), icon: "branch", run: () => openModal("newBranch", { name: "", startPoint: c.hash, checkoutNow: true, track: false }) },
+        { label: tRc("在此提交上创建标签…"), icon: "star", run: () => openModal("tag", { name: "", message: "", hash: c.hash }) },
         { sep: true },
-        { label: "复制提交哈希 " + c.shortHash, icon: "edit", run: () => { try { if (navigator.clipboard) navigator.clipboard.writeText(c.hash); } catch (_) {} } },
+        { label: tRc("复制提交哈希 ") + c.shortHash, icon: "edit", run: () => { try { if (navigator.clipboard) navigator.clipboard.writeText(c.hash); } catch (_) {} } },
       ];
     }
 
@@ -971,26 +979,26 @@ window.__ModuleLoader__.load({
         const localExists = !looksRemote || (br.local || []).some(l => l.name === remoteShort);
 
         if (!localExists) {
-          setBusy("抓取远程分支 " + remoteName + "/" + remoteShort);
+          setBusy(tRc("抓取远程分支 ") + remoteName + "/" + remoteShort);
           try {
             await callGit("fetch", { branch: "refs/heads/" + remoteShort + ":refs/remotes/" + remoteName + "/" + remoteShort });
-            setBanner({ type: "ok", text: "已抓取远程分支 " + remoteName + "/" + remoteShort + " 最新提交（本地没有同名分支，未切换分支）。如需修改可右键「检出为本地分支并跟踪」。" });
+            setBanner({ type: "ok", text: tRc("已抓取远程分支 ") + remoteName + "/" + remoteShort + tRc(" 最新提交（本地没有同名分支，未切换分支）。如需修改可右键「检出为本地分支并跟踪」。") });
             await refreshAll();
           } catch (e) {
-            setBanner({ type: "err", text: "抓取远程分支失败：" + e.message });
+            setBanner({ type: "err", text: tRc("抓取远程分支失败：") + e.message });
           } finally { setBusy(""); }
           return;
         }
 
         const remoteRef = remoteName + "/" + remoteShort;
         const isCurrent = localName === curBr;
-        setBusy("更新分支 " + localName + " 到 " + remoteRef);
+        setBusy(tRc("更新分支 ") + localName + tRc(" 到 ") + remoteRef);
         try {
           await callGit("fetch", { branch: "refs/heads/" + remoteShort + ":refs/remotes/" + remoteName + "/" + remoteShort });
           const { ahead, behind } = await computeBranchVsRemote(localName, remoteRef);
 
           if (behind === 0) {
-            setBanner({ type: "ok", text: "分支 " + localName + " 已是其远程对应分支 " + remoteRef + " 的最新状态（无需更新）。" + (ahead > 0 ? ("\n提示：该分支本地还有 " + ahead + " 个提交未推送到远程（可右键「推送此分支到远程」）。") : "") + "\n当前检出分支保持为 " + curBr });
+            setBanner({ type: "ok", text: tRc("分支 ") + localName + tRc(" 已是其远程对应分支 ") + remoteRef + tRc(" 的最新状态（无需更新）。") + (ahead > 0 ? (tRc("\n提示：该分支本地还有 ") + ahead + tRc(" 个提交未推送到远程（可右键「推送此分支到远程」）。")) : "") + tRc("\n当前检出分支保持为 ") + curBr });
             await refreshAll();
             return;
           }
@@ -998,49 +1006,49 @@ window.__ModuleLoader__.load({
           if (!isCurrent) {
             if (ahead === 0) {
               await callGit("fetch", { branch: "refs/heads/" + remoteShort + ":refs/heads/" + localName });
-              setBanner({ type: "ok", text: "已将分支「" + localName + "」更新到远程对应分支 " + remoteRef + " 最新（拉入 " + behind + " 个提交）✓\n未切换分支：当前仍在 " + curBr + "，工作区文件未改动。" });
+              setBanner({ type: "ok", text: tRc("已将分支「") + localName + tRc("」更新到远程对应分支 ") + remoteRef + tRc(" 最新（拉入 ") + behind + tRc(" 个提交）✓\n未切换分支：当前仍在 ") + curBr + tRc("，工作区文件未改动。") });
               await refreshAll();
             } else {
               const choice = await uiConfirm({
-                title: "分支「" + localName + "」与其远程已分叉",
-                message: "对比对象是该分支自身的远程对应分支（不是当前分支）：\n• 本地分支 " + localName + " 有 " + ahead + " 个未推送提交\n• 远程 " + remoteRef + " 有 " + behind + " 个新提交\n\n选择「以远程为准更新」会把本地分支 " + localName + " 重置指向远程最新（覆盖本地未推送提交）；选择「取消」则不改动任何分支。当前分支 " + curBr + " 始终保持不变。",
-                okText: "以远程为准更新此分支",
-                cancelText: "取消更新",
+                title: tRc("分支「") + localName + tRc("」与其远程已分叉"),
+                message: tRc("对比对象是该分支自身的远程对应分支（不是当前分支）：\n• 本地分支 ") + localName + tRc(" 有 ") + ahead + tRc(" 个未推送提交\n• 远程 ") + remoteRef + tRc(" 有 ") + behind + tRc(" 个新提交\n\n选择「以远程为准更新」会把本地分支 ") + localName + tRc(" 重置指向远程最新（覆盖本地未推送提交）；选择「取消」则不改动任何分支。当前分支 ") + curBr + tRc(" 始终保持不变。"),
+                okText: tRc("以远程为准更新此分支"),
+                cancelText: tRc("取消更新"),
                 danger: true,
               });
               if (choice === true) {
                 const confirm2 = await uiConfirm({
-                  title: "确认覆盖本地分支 " + localName,
-                  message: "再次确认：本地分支 " + localName + " 上未推送的 " + ahead + " 个提交将不在该分支上保留（git reflog 仍可找回），覆盖为 " + remoteRef + " 最新。确认执行？",
-                  okText: "确认覆盖", danger: true,
+                  title: tRc("确认覆盖本地分支 ") + localName,
+                  message: tRc("再次确认：本地分支 ") + localName + tRc(" 上未推送的 ") + ahead + tRc(" 个提交将不在该分支上保留（git reflog 仍可找回），覆盖为 ") + remoteRef + tRc(" 最新。确认执行？"),
+                  okText: tRc("确认覆盖"), danger: true,
                 });
-                if (!confirm2) { setBanner({ type: "warn", text: "已取消更新，分支 " + localName + " 保持原样。" }); return; }
+                if (!confirm2) { setBanner({ type: "warn", text: tRc("已取消更新，分支 ") + localName + tRc(" 保持原样。") }); return; }
                 await callGit("fetch", { branch: "+refs/heads/" + remoteShort + ":refs/heads/" + localName });
-                setBanner({ type: "ok", text: "已将本地分支 " + localName + " 更新对齐到 " + remoteRef + "（当前分支仍为 " + curBr + "）" });
+                setBanner({ type: "ok", text: tRc("已将本地分支 ") + localName + tRc(" 更新对齐到 ") + remoteRef + tRc("（当前分支仍为 ") + curBr + "）" });
                 await refreshAll();
               } else {
-                setBanner({ type: "warn", text: "已取消更新：分支 " + localName + " 与当前分支 " + curBr + " 均未改动。" });
+                setBanner({ type: "warn", text: tRc("已取消更新：分支 ") + localName + tRc(" 与当前分支 ") + curBr + tRc(" 均未改动。") });
               }
             }
           } else {
             if (ahead === 0) {
               await callGit("pull", { remote: remoteName, branch: remoteShort, mode: "ff-only" });
-              setBanner({ type: "ok", text: "当前分支 " + localName + " 已快进到其远程对应分支 " + remoteRef + " 最新（更新 " + behind + " 个提交）✓" });
+              setBanner({ type: "ok", text: tRc("当前分支 ") + localName + tRc(" 已快进到其远程对应分支 ") + remoteRef + tRc(" 最新（更新 ") + behind + tRc(" 个提交）✓") });
             } else {
               const choice = await uiConfirm({
-                title: "当前分支 " + localName + " 与 " + remoteRef + " 分叉",
-                message: "本地有 " + ahead + " 个未推送提交，远程对应分支 " + remoteRef + " 有 " + behind + " 个新提交，无法直接快进。\n请选择合并方式（只涉及当前分支与 " + remoteRef + "）：",
-                okText: "Merge 合并远程更新", altText: "Rebase 变基到远程", cancelText: "取消",
+                title: tRc("当前分支 ") + localName + tRc(" 与 ") + remoteRef + tRc(" 分叉"),
+                message: tRc("本地有 ") + ahead + tRc(" 个未推送提交，远程对应分支 ") + remoteRef + tRc(" 有 ") + behind + tRc(" 个新提交，无法直接快进。\n请选择合并方式（只涉及当前分支与 ") + remoteRef + "）：",
+                okText: tRc("Merge 合并远程更新"), altText: tRc("Rebase 变基到远程"), cancelText: tRc("取消"),
               });
-              if (!choice) { setBanner({ type: "warn", text: "已取消更新，仓库保持原样。" }); return; }
+              if (!choice) { setBanner({ type: "warn", text: tRc("已取消更新，仓库保持原样。") }); return; }
               const mode = choice === "alt" ? "rebase" : "merge";
               await callGit("pull", { remote: remoteName, branch: remoteShort, mode });
-              setBanner({ type: "ok", text: "当前分支 " + localName + " 已通过 " + (mode === "merge" ? "Merge" : "Rebase") + " 更新到远程最新 ✓" });
+              setBanner({ type: "ok", text: tRc("当前分支 ") + localName + tRc(" 已通过 ") + (mode === "merge" ? "Merge" : "Rebase") + tRc(" 更新到远程最新 ✓") });
             }
             await refreshAll();
           }
         } catch (err) {
-          setBanner({ type: "err", text: "更新分支「" + localName + "」失败：" + String(err && err.message || err) + "\n（若提示本地改动会被覆盖，请先提交或贮藏未提交改动）" });
+          setBanner({ type: "err", text: tRc("更新分支「") + localName + tRc("」失败：") + String(err && err.message || err) + tRc("\n（若提示本地改动会被覆盖，请先提交或贮藏未提交改动）") });
         } finally { setBusy(""); }
       }
       async function doSyncBranch(branchName) {
@@ -1053,12 +1061,12 @@ window.__ModuleLoader__.load({
           const remoteShort = target.slice(target.indexOf("/") + 1);
           if (localNames.includes(remoteShort)) target = remoteShort;
           else {
-            setBusy("抓取远程分支 " + target);
+            setBusy(tRc("抓取远程分支 ") + target);
             try {
               await callGit("fetch", { branch: "refs/heads/" + remoteShort + ":refs/remotes/" + target });
-              setBanner({ type: "ok", text: "已抓取远程分支 " + target + " 最新提交（本地无同名分支，未切换分支）。" });
+              setBanner({ type: "ok", text: tRc("已抓取远程分支 ") + target + tRc(" 最新提交（本地无同名分支，未切换分支）。") });
               await refreshAll();
-            } catch (e) { setBanner({ type: "err", text: "抓取远程分支失败：" + e.message }); }
+            } catch (e) { setBanner({ type: "err", text: tRc("抓取远程分支失败：") + e.message }); }
             finally { setBusy(""); }
             return;
           }
@@ -1066,38 +1074,38 @@ window.__ModuleLoader__.load({
         if (!localNames.includes(target) && target !== curBr) {
           return doPullBranch(target);
         }
-        setBusy("更新合并分支 " + target + "（不切换当前分支）");
+        setBusy(tRc("更新合并分支 ") + target + tRc("（不切换当前分支）"));
         try {
           const r = await callGit("syncBranch", { branch: target, mode: "merge" });
-          if (r && r.conflicted) setBanner({ type: "warn", text: "分支 " + target + " 与它的远程对应分支 " + (r.remoteRef || "") + " 合并时发生冲突，已自动中止该分支合并并保持原样；当前分支 " + curBr + " 未切换。" });
-          else if (r && r.upToDate) setBanner({ type: "ok", text: "分支 " + target + " 已是最新（与 " + (r.remoteRef || "") + " 一致）" + (r.inCurrent ? "，当前分支工作区无需更新。" : "；当前分支仍为 " + curBr + "。") });
-          else setBanner({ type: "ok", text: "分支 " + target + " 已与同名远程分支 " + (r.remoteRef || "") + " 更新合并成功 ✓" + (r.inCurrent ? "（当前分支工作区已更新）" : "（未切换当前分支 " + curBr + "，工作区未受影响）") });
+          if (r && r.conflicted) setBanner({ type: "warn", text: tRc("分支 ") + target + tRc(" 与它的远程对应分支 ") + (r.remoteRef || "") + tRc(" 合并时发生冲突，已自动中止该分支合并并保持原样；当前分支 ") + curBr + tRc(" 未切换。") });
+          else if (r && r.upToDate) setBanner({ type: "ok", text: tRc("分支 ") + target + tRc(" 已是最新（与 ") + (r.remoteRef || "") + tRc(" 一致）") + (r.inCurrent ? tRc("，当前分支工作区无需更新。") : tRc("；当前分支仍为 ") + curBr + "。") });
+          else setBanner({ type: "ok", text: tRc("分支 ") + target + tRc(" 已与同名远程分支 ") + (r.remoteRef || "") + tRc(" 更新合并成功 ✓") + (r.inCurrent ? tRc("（当前分支工作区已更新）") : tRc("（未切换当前分支 ") + curBr + tRc("，工作区未受影响）")) });
           await refreshAll();
         } catch (err) {
           const msg = String(err && err.message || err);
-          const needRestart = /unknown git action|未知 git/.test(msg) ? "（提示：该操作需要重启一次 DSH 让最新后端动作生效）" : "";
-          setBanner({ type: "err", text: "更新合并分支 " + target + " 失败：" + msg + needRestart });
+          const needRestart = /unknown git action|未知 git/.test(msg) ? tRc("（提示：该操作需要重启一次 DSH 让最新后端动作生效）") : "";
+          setBanner({ type: "err", text: tRc("更新合并分支 ") + target + tRc(" 失败：") + msg + needRestart });
         } finally { setBusy(""); }
       }
 
       async function doSyncAllBranches() {
         const ok = await uiConfirm({
-          title: "更新合并所有本地分支（各自同名远程分支）",
-          message: "将对仓库中每个本地分支分别执行：抓取它的同名远程分支（origin/<分支名>）最新代码，并合并到该本地分支自己。\n\n• 各分支独立处理，不会互相合并\n• 不切换你当前所在分支，当前工作区未提交改动不受影响（当前分支有未提交改动时会跳过它保护现场）\n• 有冲突的分支会自动中止并跳过，其它分支继续\n\n确认开始批量更新合并？",
-          okText: "开始更新合并",
-          cancelText: "取消",
+          title: tRc("更新合并所有本地分支（各自同名远程分支）"),
+          message: tRc("将对仓库中每个本地分支分别执行：抓取它的同名远程分支（origin/<分支名>）最新代码，并合并到该本地分支自己。\n\n• 各分支独立处理，不会互相合并\n• 不切换你当前所在分支，当前工作区未提交改动不受影响（当前分支有未提交改动时会跳过它保护现场）\n• 有冲突的分支会自动中止并跳过，其它分支继续\n\n确认开始批量更新合并？"),
+          okText: tRc("开始更新合并"),
+          cancelText: tRc("取消"),
         });
         if (!ok) return;
-        setBusy("更新合并全部本地分支");
+        setBusy(tRc("更新合并全部本地分支"));
         try {
           const r = await callGit("syncAllBranches", { confirm: true });
-          const lines = (r.results || []).map(x => "• " + x.branch + " [" + (x.status === "merged" ? "已合并" : x.status === "up-to-date" ? "已最新" : x.status === "conflicted" ? "合并冲突已跳过" : x.status === "dirty-skipped" ? "有未提交改动已跳过" : x.status === "no-remote" ? "无远程分支" : "失败") + "] " + (x.detail || ""));
-          setBanner({ type: (r.failed || r.conflicted || r.skipped) ? "warn" : "ok", text: "全部同名分支更新合并完成：共 " + r.total + " 个，已合并 " + r.merged + "，已最新 " + r.upToDate + "，冲突跳过 " + r.conflicted + "，其它跳过 " + r.skipped + "，失败 " + r.failed + "\n" + lines.join("\n") });
+          const lines = (r.results || []).map(x => "• " + x.branch + " [" + (x.status === "merged" ? tRc("已合并") : x.status === "up-to-date" ? tRc("已最新") : x.status === "conflicted" ? tRc("合并冲突已跳过") : x.status === "dirty-skipped" ? tRc("有未提交改动已跳过") : x.status === "no-remote" ? tRc("无远程分支") : tRc("失败")) + "] " + (x.detail || ""));
+          setBanner({ type: (r.failed || r.conflicted || r.skipped) ? "warn" : "ok", text: tRc("全部同名分支更新合并完成：共 ") + r.total + tRc(" 个，已合并 ") + r.merged + tRc("，已最新 ") + r.upToDate + tRc("，冲突跳过 ") + r.conflicted + tRc("，其它跳过 ") + r.skipped + tRc("，失败 ") + r.failed + "\n" + lines.join("\n") });
           await refreshAll();
         } catch (err) {
           const msg = String(err && err.message || err);
-          const needRestart = /unknown git action|未知 git/.test(msg) ? "（提示：该操作需要重启一次 DSH 让最新后端动作生效）" : "";
-          setBanner({ type: "err", text: "更新合并全部本地分支失败：" + msg + needRestart });
+          const needRestart = /unknown git action|未知 git/.test(msg) ? tRc("（提示：该操作需要重启一次 DSH 让最新后端动作生效）") : "";
+          setBanner({ type: "err", text: tRc("更新合并全部本地分支失败：") + msg + needRestart });
         } finally { setBusy(""); }
       }
 
@@ -1105,7 +1113,7 @@ window.__ModuleLoader__.load({
         try {
           const r = await callGit("branchIncoming", { branch: bName, base: baseRef || "HEAD" });
           setIncomingInfo(r);
-        } catch (e) { setBanner({ type: "err", text: "读取领先提交失败：" + e.message }); }
+        } catch (e) { setBanner({ type: "err", text: tRc("读取领先提交失败：") + e.message }); }
       }
 
       const baseArgs = useCallback(() => {
@@ -1171,7 +1179,7 @@ window.__ModuleLoader__.load({
           await loadGraph(false);
           setBranchActionRef(null);
         } catch (e) {
-          setBanner({ type: "err", text: "Git 读取失败：" + e.message });
+          setBanner({ type: "err", text: tRc("Git 读取失败：") + e.message });
         } finally { setLoading(false); }
       }, [baseArgs, scopeMode, selBranch, fText, fAuthor, fSince, fUntil, fPath, skip]);
 
@@ -1214,16 +1222,16 @@ window.__ModuleLoader__.load({
         try {
           const r = await callGit(action, payload);
           if (r && r.conflicted) {
-            setBanner({ type: "warn", text: (label || "Git 操作") + " 产生了合并冲突，请在「本地变更」中解决冲突后提交，或点击工具栏中止本次操作。" });
+            setBanner({ type: "warn", text: (label || tRc("Git 操作")) + tRc(" 产生了合并冲突，请在「本地变更」中解决冲突后提交，或点击工具栏中止本次操作。") });
           } else if (!opts.silent) {
-            setBanner({ type: "ok", text: (label || "Git 操作完成") + " 成功 ✓" + (r && r.output ? "\n" + String(r.output).slice(0, 800) : "") });
+            setBanner({ type: "ok", text: (label || tRc("Git 操作完成")) + tRc(" 成功 ✓") + (r && r.output ? "\n" + String(r.output).slice(0, 800) : "") });
           }
           await refreshAll();
           return r;
         } catch (e) {
           const msg = String(e.message || e);
-          const needRestart = /unknown git action|未知 git/.test(msg) ? "（提示：新操作需要重启一次 DSH 使最新后端动作生效）" : "";
-          setBanner({ type: "err", text: (label || "Git 操作失败") + "：" + msg + needRestart });
+          const needRestart = /unknown git action|未知 git/.test(msg) ? tRc("（提示：新操作需要重启一次 DSH 使最新后端动作生效）") : "";
+          setBanner({ type: "err", text: (label || tRc("Git 操作失败")) + "：" + msg + needRestart });
           return null;
         } finally { setBusy(""); }
       }
@@ -1239,43 +1247,43 @@ window.__ModuleLoader__.load({
         const k = modal.kind, f = mForm;
         let r = null;
         if (k === "newBranch") {
-          if (!f.name || !f.name.trim()) return setBanner({ type: "warn", text: "请填写分支名" });
-          if (f.checkoutNow !== false) r = await doAction("checkout", { branch: f.name.trim(), create: true, startPoint: f.startPoint || "", track: !!f.track }, "创建并切换分支");
-          else r = await doAction("branchCreate", { name: f.name.trim(), startPoint: f.startPoint || "" }, "创建分支");
+          if (!f.name || !f.name.trim()) return setBanner({ type: "warn", text: tRc("请填写分支名") });
+          if (f.checkoutNow !== false) r = await doAction("checkout", { branch: f.name.trim(), create: true, startPoint: f.startPoint || "", track: !!f.track }, tRc("创建并切换分支"));
+          else r = await doAction("branchCreate", { name: f.name.trim(), startPoint: f.startPoint || "" }, tRc("创建分支"));
         } else if (k === "tag") {
-          if (!f.name) return setBanner({ type: "warn", text: "请填写标签名" });
-          r = await doAction("tagCreate", { name: f.name.trim(), message: f.message || "", hash: f.hash || "" }, "创建标签");
+          if (!f.name) return setBanner({ type: "warn", text: tRc("请填写标签名") });
+          r = await doAction("tagCreate", { name: f.name.trim(), message: f.message || "", hash: f.hash || "" }, tRc("创建标签"));
         } else if (k === "merge") {
-          if (!f.branch) return setBanner({ type: "warn", text: "请选择要合入的来源分支" });
-          r = await doAction("merge", { branch: f.branch, ffOnly: !!f.ffOnly, noFf: !!f.noFf, allow_direction_override: !!f.allowDir }, "合并分支");
+          if (!f.branch) return setBanner({ type: "warn", text: tRc("请选择要合入的来源分支") });
+          r = await doAction("merge", { branch: f.branch, ffOnly: !!f.ffOnly, noFf: !!f.noFf, allow_direction_override: !!f.allowDir }, tRc("合并分支"));
         } else if (k === "rebase") {
-          if (!f.onto) return setBanner({ type: "warn", text: "请填写变基目标分支/基点" });
-          r = await doAction("rebase", { onto: f.onto.trim() }, "变基 Rebase");
+          if (!f.onto) return setBanner({ type: "warn", text: tRc("请填写变基目标分支/基点") });
+          r = await doAction("rebase", { onto: f.onto.trim() }, tRc("变基 Rebase"));
         } else if (k === "renameBranch") {
-          if (!f.name || !f.name.trim()) return setBanner({ type: "warn", text: "请填写新的分支名称" });
+          if (!f.name || !f.name.trim()) return setBanner({ type: "warn", text: tRc("请填写新的分支名称") });
           if (f.newName === f.oldName) { setModal(null); return; }
-          r = await doAction("branchRename", { oldName: f.oldName || "", name: f.name.trim() }, "重命名分支");
+          r = await doAction("branchRename", { oldName: f.oldName || "", name: f.name.trim() }, tRc("重命名分支"));
         } else if (k === "pullBranch") {
           await doPullBranch(f.branch);
           r = true;
         } else if (k === "push") {
-          if (await uiConfirm({ title: "推送到远程", message: "确认推送以下分支到远程？\n远程仓库：" + (f.remote || "origin") + "\n本地分支：" + (f.branch || (sum && sum.branch) || "当前分支") + "\n目标远程分支：" + (f.dstBranch || f.branch || (sum && sum.branch) || ""), okText: "确认推送" })) {
+          if (await uiConfirm({ title: tRc("推送到远程"), message: tRc("确认推送以下分支到远程？\n远程仓库：") + (f.remote || "origin") + tRc("\n本地分支：") + (f.branch || (sum && sum.branch) || tRc("当前分支")) + tRc("\n目标远程分支：") + (f.dstBranch || f.branch || (sum && sum.branch) || ""), okText: tRc("确认推送") })) {
             const spec = (f.dstBranch && f.dstBranch !== f.branch) ? ((f.branch || "") + ":" + f.dstBranch) : (f.branch || "");
-            r = await doAction("push", { remote: f.remote || "origin", branch: spec, setUpstream: !!f.setUpstream, force: !!f.force, confirm: true }, "推送 Push");
+            r = await doAction("push", { remote: f.remote || "origin", branch: spec, setUpstream: !!f.setUpstream, force: !!f.force, confirm: true }, tRc("推送 Push"));
           }
         } else if (k === "pull") {
-          r = await doAction("pull", { mode: f.mode || "ff-only" }, "拉取 Pull");
+          r = await doAction("pull", { mode: f.mode || "ff-only" }, tRc("拉取 Pull"));
         } else if (k === "reset") {
           if (!f.hash) return;
-          if (f.mode === "hard" && !(await uiConfirm({ title: "硬重置确认", message: "硬重置 --hard 会丢弃当前未提交的工作区改动！确认继续？", danger: true, okText: "继续硬重置" }))) return;
-          r = await doAction("reset", { hash: f.hash, mode: f.mode || "mixed", confirm: true }, "重置 Reset");
+          if (f.mode === "hard" && !(await uiConfirm({ title: tRc("硬重置确认"), message: tRc("硬重置 --hard 会丢弃当前未提交的工作区改动！确认继续？"), danger: true, okText: tRc("继续硬重置") }))) return;
+          r = await doAction("reset", { hash: f.hash, mode: f.mode || "mixed", confirm: true }, tRc("重置 Reset"));
         } else if (k === "cherryPick") {
           const hashes = f.hashes || [f.hash];
-          if (!(await uiConfirm({ title: "Cherry-pick 确认", message: "确认将 " + hashes.length + " 个提交优选到当前分支（" + (sum && sum.branch || "") + "）？\n注意：请遵守团队分支合并规范。", okText: "确认优选" }))) return;
-          r = await doAction("cherryPick", { hashes, confirm: true, allow_branch_rule: !!f.allowRule, from_test_branch: !!f.fromTest }, "优选 Cherry-pick");
+          if (!(await uiConfirm({ title: tRc("Cherry-pick 确认"), message: tRc("确认将 ") + hashes.length + tRc(" 个提交优选到当前分支（") + (sum && sum.branch || "") + tRc("）？\n注意：请遵守团队分支合并规范。"), okText: tRc("确认优选") }))) return;
+          r = await doAction("cherryPick", { hashes, confirm: true, allow_branch_rule: !!f.allowRule, from_test_branch: !!f.fromTest }, tRc("优选 Cherry-pick"));
         } else if (k === "revert") {
-          if (!(await uiConfirm({ title: "Revert 回退确认", message: "确认生成反向提交以回退 " + String(f.hash).slice(0, 8) + "？", okText: "确认回退" }))) return;
-          r = await doAction("revert", { hash: f.hash }, "回退 Revert");
+          if (!(await uiConfirm({ title: tRc("Revert 回退确认"), message: tRc("确认生成反向提交以回退 ") + String(f.hash).slice(0, 8) + "？", okText: tRc("确认回退") }))) return;
+          r = await doAction("revert", { hash: f.hash }, tRc("回退 Revert"));
         }
         if (r || (["push", "reset", "cherryPick", "revert", "renameBranch"].includes(k) && !r)) {
           if (r || (k !== "push" && k !== "pullBranch")) setModal(null);
@@ -1284,19 +1292,19 @@ window.__ModuleLoader__.load({
 
       async function doCommit() {
         const paths = Object.keys(selPaths).filter(p => selPaths[p]);
-        if (!msg.trim()) { setBanner({ type: "warn", text: "请填写提交说明" }); return; }
+        if (!msg.trim()) { setBanner({ type: "warn", text: tRc("请填写提交说明") }); return; }
         const curBr = sum ? sum.branch : "";
         let allowRule = false;
         if (curBr === "feat-integration-test") {
-          allowRule = await uiConfirm({ title: "测试集成分支提交确认", message: "当前在测试集成分支 feat-integration-test（按团队分支规范禁止直接提交）。确认这是你明确要求的临时提交吗？", danger: true, okText: "确认临时提交" });
+          allowRule = await uiConfirm({ title: tRc("测试集成分支提交确认"), message: tRc("当前在测试集成分支 feat-integration-test（按团队分支规范禁止直接提交）。确认这是你明确要求的临时提交吗？"), danger: true, okText: tRc("确认临时提交") });
           if (!allowRule) return;
         }
         const payload = { message: msg, paths, amend, push: commitPush, allow_branch_rule: allowRule };
         if (commitPush) {
-          if (!(await uiConfirm({ title: "提交并推送确认", message: "确认提交后立即推送分支 " + curBr + " 到远程？", okText: "提交并推送" }))) return;
+          if (!(await uiConfirm({ title: tRc("提交并推送确认"), message: tRc("确认提交后立即推送分支 ") + curBr + tRc(" 到远程？"), okText: tRc("提交并推送") }))) return;
           payload.confirm = true;
         }
-        const r = await doAction("commit", payload, commitPush ? "提交并推送" : "提交");
+        const r = await doAction("commit", payload, commitPush ? tRc("提交并推送") : tRc("提交"));
         if (r) { setMsg(""); setAmend(false); setCommitPush(false); setSelPaths({}); }
       }
 
@@ -1313,7 +1321,7 @@ window.__ModuleLoader__.load({
         const groups = new Map();
         for (const b of rows) {
           const parts = b.name.split("/");
-          const prefix = parts.length > 1 ? parts[0] : (kind === "remote" ? "origin" : "(顶层)");
+          const prefix = parts.length > 1 ? parts[0] : (kind === "remote" ? "origin" : tRc("(顶层)"));
           if (!groups.has(prefix)) groups.set(prefix, []);
           groups.get(prefix).push(b);
         }
@@ -1328,89 +1336,89 @@ window.__ModuleLoader__.load({
             const isCur = isLocal && (b.head || b.name === (sum && sum.branch));
             out.push(h("div", {
               key: kind + b.name, className: "rc-git-tree-row" + (activeInTree ? " rc-git-tree-row-on" : ""),
-              title: b.name + (b.shortHash ? " · " + b.shortHash : "") + (b.subject ? "\n" + b.subject : "") + "\n单击：更新合并该分支（对应同名远程分支，不切换当前分支）；右键：完整操作菜单",
+              title: b.name + (b.shortHash ? " · " + b.shortHash : "") + (b.subject ? "\n" + b.subject : "") + tRc("\n单击：更新合并该分支（对应同名远程分支，不切换当前分支）；右键：完整操作菜单"),
               onClick: () => { setSelBranch(b.name); setScopeMode("branch"); setBranchActionRef({ ...b, kind }); if (kind !== "tag") doSyncBranch(b.name); },
               onContextMenu: e => openBranchMenu(e, kind, b),
             },
               h("div", { className: "rc-git-row-label" },
                 h(Icon, { name: kind === "tag" ? "star" : "branch", size: 12 }),
                 h("span", { className: "rc-git-row-name" }, b.name),
-                isCur ? h("span", { className: "rc-git-cur-dot", title: "当前检出分支" }, "●") : null
+                isCur ? h("span", { className: "rc-git-cur-dot", title: tRc("当前检出分支") }, "●") : null
               ),
               h("div", { className: "rc-git-row-right" },
                 (b.ahead || b.behind) && kind !== "tag" ? h("div", { className: "rc-git-ab rc-git-ab-inline" },
-                  b.ahead ? h("span", { style: { color: "var(--dsw-alias-state-success-primary)", fontSize: 11 }, title: "该分支领先远程对应分支 " + (b.compareRef || "") + " " + b.ahead + " 个提交（未推送）" }, "↑" + b.ahead) : null,
-                  b.behind ? h("button", { onClick: e => { e.stopPropagation(); doSyncBranch(b.name); }, style: { background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 11, fontWeight: 650, color: "var(--dsw-alias-state-warn-label, #d67d00)" }, title: "该分支落后远程对应分支 " + (b.compareRef || "") + " " + b.behind + " 个提交，点击直接更新此分支（不切换分支）" }, "↓" + b.behind) : null
+                  b.ahead ? h("span", { style: { color: "var(--dsw-alias-state-success-primary)", fontSize: 11 }, title: tRc("该分支领先远程对应分支 ") + (b.compareRef || "") + " " + b.ahead + tRc(" 个提交（未推送）") }, "↑" + b.ahead) : null,
+                  b.behind ? h("button", { onClick: e => { e.stopPropagation(); doSyncBranch(b.name); }, style: { background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 11, fontWeight: 650, color: "var(--dsw-alias-state-warn-label, #d67d00)" }, title: tRc("该分支落后远程对应分支 ") + (b.compareRef || "") + " " + b.behind + tRc(" 个提交，点击直接更新此分支（不切换分支）") }, "↓" + b.behind) : null
                 ) : null,
                 h("div", { className: "rc-git-row-quick", onClick: e => e.stopPropagation() },
-                  kind === "tag" ? null : h("button", { className: "rc-git-quick-btn", title: "更新合并此分支与同名远程分支（不切换当前分支）", onClick: () => doSyncBranch(b.name) }, h(Icon, { name: "refresh", size: 12 })),
-                  kind === "local" && !isCur ? h("button", { className: "rc-git-quick-btn", title: "推送此分支到远程 origin", onClick: () => openModal("push", { remote: "origin", branch: b.name, dstBranch: b.name, setUpstream: true, force: false }) }, h(Icon, { name: "rocket", size: 12 })) : null,
-                  kind === "local" && isCur ? h("button", { className: "rc-git-quick-btn", title: "推送当前分支到远程", onClick: () => openModal("push", { remote: "origin", branch: b.name, dstBranch: b.name, setUpstream: false, force: false }) }, h(Icon, { name: "rocket", size: 12 })) : null,
-                  h("button", { className: "rc-git-quick-btn", title: "更多操作（同右键菜单）", onClick: e => openBranchMenu({ ...e, preventDefault: () => {}, stopPropagation: () => {} }, kind, b) }, h("span", { style: { fontSize: 13, lineHeight: 1, fontWeight: 700 } }, "⋯"))
+                  kind === "tag" ? null : h("button", { className: "rc-git-quick-btn", title: tRc("更新合并此分支与同名远程分支（不切换当前分支）"), onClick: () => doSyncBranch(b.name) }, h(Icon, { name: "refresh", size: 12 })),
+                  kind === "local" && !isCur ? h("button", { className: "rc-git-quick-btn", title: tRc("推送此分支到远程 origin"), onClick: () => openModal("push", { remote: "origin", branch: b.name, dstBranch: b.name, setUpstream: true, force: false }) }, h(Icon, { name: "rocket", size: 12 })) : null,
+                  kind === "local" && isCur ? h("button", { className: "rc-git-quick-btn", title: tRc("推送当前分支到远程"), onClick: () => openModal("push", { remote: "origin", branch: b.name, dstBranch: b.name, setUpstream: false, force: false }) }, h(Icon, { name: "rocket", size: 12 })) : null,
+                  h("button", { className: "rc-git-quick-btn", title: tRc("更多操作（同右键菜单）"), onClick: e => openBranchMenu({ ...e, preventDefault: () => {}, stopPropagation: () => {} }, kind, b) }, h("span", { style: { fontSize: 13, lineHeight: 1, fontWeight: 700 } }, "⋯"))
                 )
               )
             ));
           }
         }
-        if (!rows.length) out.push(h("div", { key: kind + "empty", style: { padding: "6px 12px", fontSize: 11.5, color: "var(--dsw-alias-label-tertiary)" } }, "无匹配分支"));
+        if (!rows.length) out.push(h("div", { key: kind + "empty", style: { padding: "6px 12px", fontSize: 11.5, color: "var(--dsw-alias-label-tertiary)" } }, tRc("无匹配分支")));
         return out;
       }
 
       async function openBranchCheckout(b) {
-        if (await uiConfirm({ title: "切换分支", message: "确认切换到分支 " + b.name + "？", okText: "切换" })) doAction("checkout", { branch: b.name }, "切换分支");
+        if (await uiConfirm({ title: tRc("切换分支"), message: tRc("确认切换到分支 ") + b.name + "？", okText: tRc("切换") })) doAction("checkout", { branch: b.name }, tRc("切换分支"));
       }
       return h("div", { className: "rc-git-shell" },
         h("div", { className: "rc-git-toolbar" },
           h("div", { style: { display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" } },
             h("div", { className: "rc-git-repos" },
-              [["backend", "后端仓库"], ["frontend", "前端仓库"], ["custom", "指定目录"]].map(([k, label]) =>
+              [["backend", tRc("后端仓库")], ["frontend", tRc("前端仓库")], ["custom", tRc("指定目录")]].map(([k, label]) =>
                 h("button", { key: k, className: "rc-git-repo-btn" + (repoMode === k ? " rc-git-repo-btn-on" : ""), onClick: () => setRepoMode(k) }, h(Icon, { name: k === "backend" ? "server" : (k === "frontend" ? "layers" : "folder"), size: 13 }), label)
               )
             ),
             repoMode === "custom" && h("div", { style: { display: "flex", gap: 6 } },
-              h("input", { className: "rc-git-input", style: { width: 260 }, value: customDraft, placeholder: "输入本地 Git 仓库绝对路径", onChange: e => setCustomDraft(e.target.value) }),
-              h("button", { className: "rc-git-op-btn", onClick: () => customDraft.trim() && setCustomRepo(customDraft.trim()) }, "打开")
+              h("input", { className: "rc-git-input", style: { width: 260 }, value: customDraft, placeholder: tRc("输入本地 Git 仓库绝对路径"), onChange: e => setCustomDraft(e.target.value) }),
+              h("button", { className: "rc-git-op-btn", onClick: () => customDraft.trim() && setCustomRepo(customDraft.trim()) }, tRc("打开"))
             ),
             sum && h("div", { style: { display: "flex", alignItems: "center", gap: 8, padding: "4px 10px", borderRadius: 8, background: "var(--dsw-alias-bg-layer-2)", fontSize: 12, flexWrap: "wrap" } },
               h(Icon, { name: "branch", size: 14 }),
               h("span", { style: { fontWeight: 650, color: "var(--dsw-alias-brand-primary)" } }, sum.branch),
-              sum.upstream && h("span", { style: { fontSize: 11, color: "var(--dsw-alias-label-secondary)" } }, "跟踪 " + sum.upstream),
+              sum.upstream && h("span", { style: { fontSize: 11, color: "var(--dsw-alias-label-secondary)" } }, tRc("跟踪 ") + sum.upstream),
               h("div", { className: "rc-git-ab" },
-                h("span", { title: "本地领先远程" }, "↑" + (sum.ahead || 0)),
-                h("span", { title: "本地落后远程" }, "↓" + (sum.behind || 0))
+                h("span", { title: tRc("本地领先远程") }, "↑" + (sum.ahead || 0)),
+                h("span", { title: tRc("本地落后远程") }, "↓" + (sum.behind || 0))
               ),
-              sum.operation && h("span", { className: "rc-git-tagpill", style: { background: "color-mix(in srgb, var(--dsw-alias-state-error-primary) 18%, transparent)", color: "var(--dsw-alias-state-error-primary)" } }, "进行中: " + sum.operation)
+              sum.operation && h("span", { className: "rc-git-tagpill", style: { background: "color-mix(in srgb, var(--dsw-alias-state-error-primary) 18%, transparent)", color: "var(--dsw-alias-state-error-primary)" } }, tRc("进行中: ") + sum.operation)
             )
           ),
           h("div", { style: { display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" } },
-            sum && sum.operation === "merge" && h("button", { className: "rc-git-op-btn rc-git-op-danger", onClick: async () => { if (await uiConfirm({ title: "中止合并", message: "确认中止当前正在进行的 Merge？", danger: true, okText: "中止合并" })) doAction("mergeAbort", {}, "中止合并"); } }, "中止合并"),
-            sum && sum.operation === "rebase" && h("button", { className: "rc-git-op-btn rc-git-op-danger", onClick: async () => { if (await uiConfirm({ title: "中止变基", message: "确认中止当前正在进行的 Rebase？", danger: true, okText: "中止变基" })) doAction("rebaseAbort", {}, "中止变基"); } }, "中止变基"),
-            h("button", { className: "rc-git-op-btn", disabled: busy !== "", onClick: () => doAction("fetch", {}, "抓取 Fetch") }, h(Icon, { name: "refresh", size: 13 }), "抓取"),
-            h("button", { className: "rc-git-op-btn rc-git-op-primary", disabled: busy !== "", title: "把仓库所有本地分支分别与它同名的远程分支(origin/分支名)更新并合并（各自独立，不切换当前分支）", onClick: doSyncAllBranches }, h(Icon, { name: "refresh", size: 13 }), "更新合并"),
-            h("button", { className: "rc-git-op-btn", disabled: busy !== "", onClick: () => openModal("pull", { mode: "ff-only" }) }, "拉取"),
-            h("button", { className: "rc-git-op-btn", disabled: busy !== "", onClick: () => openModal("push", { remote: "origin", branch: sum && sum.branch || "" }) }, h(Icon, { name: "rocket", size: 13 }), "推送"),
-            h("button", { className: "rc-git-op-btn", onClick: () => openModal("newBranch", { name: "", startPoint: sum && sum.branch || "HEAD", checkoutNow: true, track: false }) }, h(Icon, { name: "branch", size: 13 }), "新分支"),
-            h("button", { className: "rc-git-op-btn", onClick: () => openModal("merge", { branch: "", ffOnly: false, noFf: false, allowDir: false }) }, "合并"),
-            h("button", { className: "rc-git-op-btn", onClick: () => openModal("rebase", { onto: "origin/main-dev" }) }, "变基"),
-            h("button", { className: "rc-git-op-btn", onClick: () => openModal("tag", { name: "", message: "", hash: selHash || "" }) }, h(Icon, { name: "star", size: 12 }), "标签"),
-            h("button", { className: "rc-git-op-btn", onClick: () => openModal("stash", { message: "", includeUntracked: true }) }, "贮藏" + (sum && sum.stashCount ? "(" + sum.stashCount + ")" : "")),
+            sum && sum.operation === "merge" && h("button", { className: "rc-git-op-btn rc-git-op-danger", onClick: async () => { if (await uiConfirm({ title: tRc("中止合并"), message: tRc("确认中止当前正在进行的 Merge？"), danger: true, okText: tRc("中止合并") })) doAction("mergeAbort", {}, tRc("中止合并")); } }, tRc("中止合并")),
+            sum && sum.operation === "rebase" && h("button", { className: "rc-git-op-btn rc-git-op-danger", onClick: async () => { if (await uiConfirm({ title: tRc("中止变基"), message: tRc("确认中止当前正在进行的 Rebase？"), danger: true, okText: tRc("中止变基") })) doAction("rebaseAbort", {}, tRc("中止变基")); } }, tRc("中止变基")),
+            h("button", { className: "rc-git-op-btn", disabled: busy !== "", onClick: () => doAction("fetch", {}, tRc("抓取 Fetch")) }, h(Icon, { name: "refresh", size: 13 }), tRc("抓取")),
+            h("button", { className: "rc-git-op-btn rc-git-op-primary", disabled: busy !== "", title: tRc("把仓库所有本地分支分别与它同名的远程分支(origin/分支名)更新并合并（各自独立，不切换当前分支）"), onClick: doSyncAllBranches }, h(Icon, { name: "refresh", size: 13 }), tRc("更新合并")),
+            h("button", { className: "rc-git-op-btn", disabled: busy !== "", onClick: () => openModal("pull", { mode: "ff-only" }) }, tRc("拉取")),
+            h("button", { className: "rc-git-op-btn", disabled: busy !== "", onClick: () => openModal("push", { remote: "origin", branch: sum && sum.branch || "" }) }, h(Icon, { name: "rocket", size: 13 }), tRc("推送")),
+            h("button", { className: "rc-git-op-btn", onClick: () => openModal("newBranch", { name: "", startPoint: sum && sum.branch || "HEAD", checkoutNow: true, track: false }) }, h(Icon, { name: "branch", size: 13 }), tRc("新分支")),
+            h("button", { className: "rc-git-op-btn", onClick: () => openModal("merge", { branch: "", ffOnly: false, noFf: false, allowDir: false }) }, tRc("合并")),
+            h("button", { className: "rc-git-op-btn", onClick: () => openModal("rebase", { onto: "origin/main-dev" }) }, tRc("变基")),
+            h("button", { className: "rc-git-op-btn", onClick: () => openModal("tag", { name: "", message: "", hash: selHash || "" }) }, h(Icon, { name: "star", size: 12 }), tRc("标签")),
+            h("button", { className: "rc-git-op-btn", onClick: () => openModal("stash", { message: "", includeUntracked: true }) }, tRc("贮藏") + (sum && sum.stashCount ? "(" + sum.stashCount + ")" : "")),
             h("button", { className: "rc-git-op-btn", style: allChangeCount ? { borderColor: "var(--dsw-alias-brand-primary)", color: "var(--dsw-alias-brand-primary)", fontWeight: 650 } : null, onClick: openChanges },
-              h(Icon, { name: "package", size: 13 }), "本地变更" + (allChangeCount ? " (" + allChangeCount + ")" : "")),
-            h("button", { className: "rc-git-op-btn", onClick: refreshAll, disabled: loading, title: "刷新" }, h("span", { className: loading ? "rc-spin" : "" }, h(Icon, { name: "refresh", size: 13 })))
+              h(Icon, { name: "package", size: 13 }), tRc("本地变更") + (allChangeCount ? " (" + allChangeCount + ")" : "")),
+            h("button", { className: "rc-git-op-btn", onClick: refreshAll, disabled: loading, title: tRc("刷新") }, h("span", { className: loading ? "rc-spin" : "" }, h(Icon, { name: "refresh", size: 13 })))
           )
         ),
 
         sum && sum.policyNote && h("div", { style: { padding: "7px 12px", borderRadius: 8, background: T.warnBg, color: "var(--dsw-alias-label-primary)", fontSize: 11.5, display: "flex", gap: 8, alignItems: "center", flexShrink: 0 } },
-          h(Icon, { name: "shield", size: 14 }), h("span", null, "仓库规范提示：" + sum.policyNote)
+          h(Icon, { name: "shield", size: 14 }), h("span", null, tRc("仓库规范提示：") + sum.policyNote)
         ),
 
-        busy && h("div", { style: { display: "flex", alignItems: "center", gap: 8, padding: "6px 12px", borderRadius: 8, background: "color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, var(--dsw-alias-bg-base))", color: "var(--dsw-alias-label-primary)", fontSize: 12, fontWeight: 600 } }, h("span", { className: "rc-spin" }, "⟳"), "正在执行：" + busy + "（如远程推送/拉取涉及网络传输，请稍候…）"),
+        busy && h("div", { style: { display: "flex", alignItems: "center", gap: 8, padding: "6px 12px", borderRadius: 8, background: "color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, var(--dsw-alias-bg-base))", color: "var(--dsw-alias-label-primary)", fontSize: 12, fontWeight: 600 } }, h("span", { className: "rc-spin" }, "⟳"), tRc("正在执行：") + busy + tRc("（如远程推送/拉取涉及网络传输，请稍候…）")),
         h("div", { className: "rc-git-main" },
           h("div", { className: "rc-git-col" },
-            h("div", { className: "rc-git-col-head" }, h("span", null, "分支与标签"), h("span", { style: { fontSize: 11, color: "var(--dsw-alias-label-tertiary)", fontWeight: 400 } }, (br.local || []).length + " 本地")),
-            h("div", { style: { padding: "7px 9px 3px" } }, h("input", { className: "rc-git-input", placeholder: "搜索分支/标签…", value: treeFilter, onChange: e => setTreeFilter(e.target.value) })),
+            h("div", { className: "rc-git-col-head" }, h("span", null, tRc("分支与标签")), h("span", { style: { fontSize: 11, color: "var(--dsw-alias-label-tertiary)", fontWeight: 400 } }, (br.local || []).length + tRc(" 本地"))),
+            h("div", { style: { padding: "7px 9px 3px" } }, h("input", { className: "rc-git-input", placeholder: tRc("搜索分支/标签…"), value: treeFilter, onChange: e => setTreeFilter(e.target.value) })),
             h("div", { className: "rc-git-scroll", style: { flex: 1 } },
-              [["local", "本地分支 " + (br.local || []).length], ["remote", "远程分支 " + (br.remote || []).length], ["tags", "标签 " + (br.tags || []).length]].map(([k, label]) =>
+              [["local", tRc("本地分支 ") + (br.local || []).length], ["remote", tRc("远程分支 ") + (br.remote || []).length], ["tags", tRc("标签 ") + (br.tags || []).length]].map(([k, label]) =>
                 h(React.Fragment, { key: k },
                   h("div", { className: "rc-git-tree-sec", onClick: () => setOpenSecs(s => ({ ...s, [k]: !s[k] })) }, h("span", { style: { display: "flex", alignItems: "center", gap: 5 } }, h(Icon, { name: "chevron", size: 11 }), label)),
                   openSecs[k] && renderBranchGroup(k === "tags" ? (br.tags || []) : (br[k] || []), k)
@@ -1423,18 +1431,18 @@ window.__ModuleLoader__.load({
                 h("button", { style: { background: "none", border: "none", color: "var(--dsw-alias-label-tertiary)", cursor: "pointer", fontSize: 13, padding: 0 }, onClick: () => setBranchActionRef(null) }, "✕")
               ),
               h("div", { style: { fontSize: 11, color: "var(--dsw-alias-label-secondary)", marginTop: 3 } },
-                (branchActionRef.kind === "local" ? "本地分支" : branchActionRef.kind === "remote" ? "远程分支" : "标签") + (branchActionRef.shortHash ? " · " + branchActionRef.shortHash : ""),
+                (branchActionRef.kind === "local" ? tRc("本地分支") : branchActionRef.kind === "remote" ? tRc("远程分支") : tRc("标签")) + (branchActionRef.shortHash ? " · " + branchActionRef.shortHash : ""),
                 (branchActionRef.ahead || branchActionRef.behind) ? " · ↑" + (branchActionRef.ahead || 0) + " ↓" + (branchActionRef.behind || 0) : ""
               ),
               h("div", { className: "rc-git-detail-actions" },
-                branchActionRef.kind === "local" && !(branchActionRef.head || branchActionRef.name === (sum && sum.branch)) && h("button", { className: "rc-git-op-btn", onClick: () => openBranchCheckout(branchActionRef) }, "检出"),
-                branchActionRef.kind !== "tag" && h("button", { className: "rc-git-op-btn", title: "更新合并此分支与同名远程分支（不切换当前分支）", onClick: () => doSyncBranch(branchActionRef.name) }, "拉取更新"),
-                branchActionRef.kind !== "tag" && h("button", { className: "rc-git-op-btn", title: "推送此分支到远程", onClick: () => openModal("push", { remote: "origin", branch: branchActionRef.kind === "local" ? branchActionRef.name : (sum && sum.branch || branchActionRef.name.replace(/^[^/]+\//, "")), dstBranch: branchActionRef.name.replace(/^[^/]+\//, ""), setUpstream: true, force: false }) }, "推送"),
-                branchActionRef.kind !== "tag" && h("button", { className: "rc-git-op-btn", title: "合并此分支到当前分支", onClick: () => openModal("merge", { branch: branchActionRef.name, ffOnly: false, noFf: false, allowDir: false }) }, "合并"),
-                h("button", { className: "rc-git-op-btn rc-git-more-menu-btn", title: "更多分支操作（重命名、变基、删除、删除远程分支等）", onClick: e => {
+                branchActionRef.kind === "local" && !(branchActionRef.head || branchActionRef.name === (sum && sum.branch)) && h("button", { className: "rc-git-op-btn", onClick: () => openBranchCheckout(branchActionRef) }, tRc("检出")),
+                branchActionRef.kind !== "tag" && h("button", { className: "rc-git-op-btn", title: tRc("更新合并此分支与同名远程分支（不切换当前分支）"), onClick: () => doSyncBranch(branchActionRef.name) }, tRc("拉取更新")),
+                branchActionRef.kind !== "tag" && h("button", { className: "rc-git-op-btn", title: tRc("推送此分支到远程"), onClick: () => openModal("push", { remote: "origin", branch: branchActionRef.kind === "local" ? branchActionRef.name : (sum && sum.branch || branchActionRef.name.replace(/^[^/]+\//, "")), dstBranch: branchActionRef.name.replace(/^[^/]+\//, ""), setUpstream: true, force: false }) }, tRc("推送")),
+                branchActionRef.kind !== "tag" && h("button", { className: "rc-git-op-btn", title: tRc("合并此分支到当前分支"), onClick: () => openModal("merge", { branch: branchActionRef.name, ffOnly: false, noFf: false, allowDir: false }) }, tRc("合并")),
+                h("button", { className: "rc-git-op-btn rc-git-more-menu-btn", title: tRc("更多分支操作（重命名、变基、删除、删除远程分支等）"), onClick: e => {
                   const r = e.currentTarget.getBoundingClientRect();
                   openBranchMenu({ clientX: r.right - 250, clientY: r.bottom + 4, preventDefault: () => {}, stopPropagation: () => {} }, branchActionRef.kind, branchActionRef);
-                } }, "更多操作 ⋯")
+                } }, tRc("更多操作 ⋯"))
               )
             )
           ),
@@ -1443,33 +1451,33 @@ window.__ModuleLoader__.load({
             h("div", { className: "rc-git-filter" },
               h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 } },
                 h("div", { style: { display: "flex", alignItems: "center", gap: 6 } },
-                  h("span", { style: { fontSize: 12, fontWeight: 650 } }, "提交历史"),
+                  h("span", { style: { fontSize: 12, fontWeight: 650 } }, tRc("提交历史")),
                   h("select", { className: "rc-git-input", style: { width: "auto", maxWidth: 210, padding: "4px 8px" }, value: scopeMode, onChange: e => setScopeMode(e.target.value) },
-                    h("option", { value: "current" }, "当前 HEAD"),
-                    h("option", { value: "branch" }, "选中分支：" + (selBranch || "未选")),
-                    h("option", { value: "all" }, "全部本地与远程分支")
+                    h("option", { value: "current" }, tRc("当前 HEAD")),
+                    h("option", { value: "branch" }, tRc("选中分支：") + (selBranch || tRc("未选"))),
+                    h("option", { value: "all" }, tRc("全部本地与远程分支"))
                   )
                 ),
-                (fText || fAuthor || fSince || fUntil || fPath) && h("button", { className: "rc-git-op-btn", style: { padding: "3px 8px", fontSize: 11 }, onClick: () => { setFText(""); setFAuthor(""); setFSince(""); setFUntil(""); setFPath(""); } }, "清除筛选")
+                (fText || fAuthor || fSince || fUntil || fPath) && h("button", { className: "rc-git-op-btn", style: { padding: "3px 8px", fontSize: 11 }, onClick: () => { setFText(""); setFAuthor(""); setFSince(""); setFUntil(""); setFPath(""); } }, tRc("清除筛选"))
               ),
               h("div", { className: "rc-git-frow" },
-                h("input", { className: "rc-git-input", placeholder: "文本 / 提交号 / 分支标签筛选…", value: fText, onChange: e => setFText(e.target.value) }),
-                h("select", { className: "rc-git-input", value: fAuthor, onChange: e => setFAuthor(e.target.value) }, h("option", { value: "" }, "全部作者"), authors.map(a => h("option", { key: a, value: a }, a)))
+                h("input", { className: "rc-git-input", placeholder: tRc("文本 / 提交号 / 分支标签筛选…"), value: fText, onChange: e => setFText(e.target.value) }),
+                h("select", { className: "rc-git-input", value: fAuthor, onChange: e => setFAuthor(e.target.value) }, h("option", { value: "" }, tRc("全部作者")), authors.map(a => h("option", { key: a, value: a }, a)))
               ),
               h("div", { className: "rc-git-frow" },
                 h("select", { className: "rc-git-input", value: fSince.indexOf("ago") !== -1 || fSince === "" ? fSince : "custom", onChange: e => { const v = e.target.value; if (v === "custom") return; setFSince(v === "all" ? "" : v); } },
-                  h("option", { value: "all" }, "日期：不限"),
-                  h("option", { value: "1.week.ago" }, "近 1 周"),
-                  h("option", { value: "1.month.ago" }, "近 1 个月"),
-                  h("option", { value: "3.months.ago" }, "近 3 个月"),
-                  h("option", { value: "custom" }, "自定义起始日 →")
+                  h("option", { value: "all" }, tRc("日期：不限")),
+                  h("option", { value: "1.week.ago" }, tRc("近 1 周")),
+                  h("option", { value: "1.month.ago" }, tRc("近 1 个月")),
+                  h("option", { value: "3.months.ago" }, tRc("近 3 个月")),
+                  h("option", { value: "custom" }, tRc("自定义起始日 →"))
                 ),
                 h("input", { className: "rc-git-input", type: "date", value: /^\d{4}-\d{2}-\d{2}/.test(fSince) ? fSince.slice(0, 10) : "", onChange: e => setFSince(e.target.value ? e.target.value + " 00:00:00" : "") })
               ),
-              h("input", { className: "rc-git-input", placeholder: "按文件路径筛选（仓库内相对路径）", value: fPath, onChange: e => setFPath(e.target.value) })
+              h("input", { className: "rc-git-input", placeholder: tRc("按文件路径筛选（仓库内相对路径）"), value: fPath, onChange: e => setFPath(e.target.value) })
             ),
             h("div", { className: "rc-git-scroll", style: { flex: 1 } },
-              commits.length === 0 && h("div", { style: { padding: 22, textAlign: "center", color: "var(--dsw-alias-label-tertiary)", fontSize: 12 } }, loading ? "正在读取提交历史…" : "没有符合筛选条件的提交"),
+              commits.length === 0 && h("div", { style: { padding: 22, textAlign: "center", color: "var(--dsw-alias-label-tertiary)", fontSize: 12 } }, loading ? tRc("正在读取提交历史…") : tRc("没有符合筛选条件的提交")),
               graphRows.map(row => {
                 const c = row.commit;
                 const isSel = c.hash === selHash;
@@ -1487,18 +1495,18 @@ window.__ModuleLoader__.load({
                   )
                 );
               }),
-              hasMore && h("div", { style: { padding: 10, textAlign: "center" } }, h("button", { className: "rc-git-op-btn", disabled: loading, onClick: () => loadGraph(true) }, "加载更早提交…"))
+              hasMore && h("div", { style: { padding: 10, textAlign: "center" } }, h("button", { className: "rc-git-op-btn", disabled: loading, onClick: () => loadGraph(true) }, tRc("加载更早提交…")))
             )
           ),
 
           h("div", { className: "rc-git-col rc-git-col-diff" },
             h("div", { className: "rc-git-col-head" },
-              h("span", null, detail ? "提交详情与逐文件 Diff" : (activeFile ? "文件 Diff" : "提交详情与逐文件 Diff")),
+              h("span", null, detail ? tRc("提交详情与逐文件 Diff") : (activeFile ? tRc("文件 Diff") : tRc("提交详情与逐文件 Diff"))),
               selHash && h("div", { style: { display: "flex", gap: 4, flexWrap: "wrap" } },
-                h("button", { className: "rc-git-op-btn", style: { padding: "3px 7px", fontSize: 11 }, onClick: () => openModal("cherryPick", { hashes: [selHash] }) }, "优选"),
-                h("button", { className: "rc-git-op-btn", style: { padding: "3px 7px", fontSize: 11 }, onClick: () => openModal("revert", { hash: selHash }) }, "回退"),
-                h("button", { className: "rc-git-op-btn", style: { padding: "3px 7px", fontSize: 11 }, onClick: () => openModal("reset", { hash: selHash, mode: "mixed" }) }, "重置"),
-                h("button", { className: "rc-git-op-btn", style: { padding: "3px 7px", fontSize: 11 }, onClick: () => openModal("tag", { name: "", message: "", hash: selHash }) }, "打标签")
+                h("button", { className: "rc-git-op-btn", style: { padding: "3px 7px", fontSize: 11 }, onClick: () => openModal("cherryPick", { hashes: [selHash] }) }, tRc("优选")),
+                h("button", { className: "rc-git-op-btn", style: { padding: "3px 7px", fontSize: 11 }, onClick: () => openModal("revert", { hash: selHash }) }, tRc("回退")),
+                h("button", { className: "rc-git-op-btn", style: { padding: "3px 7px", fontSize: 11 }, onClick: () => openModal("reset", { hash: selHash, mode: "mixed" }) }, tRc("重置")),
+                h("button", { className: "rc-git-op-btn", style: { padding: "3px 7px", fontSize: 11 }, onClick: () => openModal("tag", { name: "", message: "", hash: selHash }) }, tRc("打标签"))
               )
             ),
             detail && h("div", { className: "rc-git-meta rc-git-scroll" },
@@ -1507,7 +1515,7 @@ window.__ModuleLoader__.load({
               h("div", { style: { display: "flex", gap: 5, flexWrap: "wrap", marginTop: 4, alignItems: "center" } },
                 h("span", { className: "rc-git-tagpill", style: { background: "var(--dsw-alias-bg-layer-2)", fontFamily: "monospace" } }, detail.shortHash),
                 (detail.refs || []).map(r => h("span", { key: r, className: "rc-git-tagpill", style: refBadgeStyle(r) }, r)),
-                (detail.parents || []).length > 0 && h("span", { style: { fontSize: 10.5, color: "var(--dsw-alias-label-tertiary)" } }, "父 " + (detail.parents || []).map(p => p.slice(0, 8)).join(", "))
+                (detail.parents || []).length > 0 && h("span", { style: { fontSize: 10.5, color: "var(--dsw-alias-label-tertiary)" } }, tRc("父 ") + (detail.parents || []).map(p => p.slice(0, 8)).join(", "))
               ),
               detail.body && h("div", { style: { marginTop: 5, fontSize: 11.5, whiteSpace: "pre-wrap", color: "var(--dsw-alias-label-secondary)" } }, detail.body)
             ),
@@ -1519,10 +1527,10 @@ window.__ModuleLoader__.load({
                 h("span", { style: { fontFamily: "monospace", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }, title: f.path }, f.path),
                 h("span", { style: { fontFamily: "monospace", flexShrink: 0 } }, f.binary ? "BIN" : h(React.Fragment, null, h("span", { style: { color: "var(--dsw-alias-state-success-primary)" } }, "+" + f.additions), h("span", { style: { color: "var(--dsw-alias-state-error-primary)", marginLeft: 4 } }, "-" + f.deletions)))
               ))
-            ) : (!detail && activeFile ? h("div", { style: { padding: "8px 10px", borderBottom: "1px solid var(--dsw-alias-border-l2)", fontSize: 11.5, display: "flex", justifyContent: "space-between", alignItems: "center" } }, h("span", { style: { fontFamily: "monospace", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, activeFile), h("button", { className: "rc-git-op-btn", style: { fontSize: 11, padding: "2px 6px" }, onClick: () => { setActiveFile(""); setPatch(""); } }, "关闭")) : h("div", { style: { padding: "12px 12px", fontSize: 12, color: "var(--dsw-alias-label-tertiary)", borderBottom: "1px solid var(--dsw-alias-border-l2)" } }, "点击左侧任意提交查看逐文件行级 Diff；或点击顶部「本地变更」查看未提交修改。")),
+            ) : (!detail && activeFile ? h("div", { style: { padding: "8px 10px", borderBottom: "1px solid var(--dsw-alias-border-l2)", fontSize: 11.5, display: "flex", justifyContent: "space-between", alignItems: "center" } }, h("span", { style: { fontFamily: "monospace", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, activeFile), h("button", { className: "rc-git-op-btn", style: { fontSize: 11, padding: "2px 6px" }, onClick: () => { setActiveFile(""); setPatch(""); } }, tRc("关闭"))) : h("div", { style: { padding: "12px 12px", fontSize: 12, color: "var(--dsw-alias-label-tertiary)", borderBottom: "1px solid var(--dsw-alias-border-l2)" } }, tRc("点击左侧任意提交查看逐文件行级 Diff；或点击顶部「本地变更」查看未提交修改。"))),
             h("div", { className: "rc-git-diffbox rc-git-scroll" },
               diffErr ? h("div", { style: { padding: 12, color: "var(--dsw-alias-state-error-primary)", fontFamily: "inherit" } }, diffErr) :
-              diffLines.length === 0 ? h("div", { style: { padding: 14, color: "var(--dsw-alias-label-tertiary)", fontFamily: "inherit", fontSize: 12 } }, activeFile ? "该文件无文本补丁内容（可能是二进制或无变更）。" : "") :
+              diffLines.length === 0 ? h("div", { style: { padding: 14, color: "var(--dsw-alias-label-tertiary)", fontFamily: "inherit", fontSize: 12 } }, activeFile ? tRc("该文件无文本补丁内容（可能是二进制或无变更）。") : "") :
               diffLines.map((ln, idx) => {
                 if (ln.type === "meta") return null;
                 const cls = ln.type === "hunk" ? "rc-git-hunk" : ln.type === "add" ? "rc-git-add" : ln.type === "del" ? "rc-git-del" : "";
@@ -1540,41 +1548,41 @@ window.__ModuleLoader__.load({
           h("div", { className: "rc-git-mask", onClick: () => setDrawerOpen(false), style: { zIndex: 899 } }),
           h("div", { className: "rc-git-drawer" },
             h("div", { className: "rc-git-toolbar", style: { borderRadius: 0 } },
-              h("div", { style: { display: "flex", alignItems: "center", gap: 10 } }, h("span", { style: { fontWeight: 700, fontSize: 14 } }, "本地变更与提交"), sum && h("span", { className: "rc-git-tagpill", style: { background: "var(--dsw-alias-bg-layer-2)" } }, sum.branch)),
+              h("div", { style: { display: "flex", alignItems: "center", gap: 10 } }, h("span", { style: { fontWeight: 700, fontSize: 14 } }, tRc("本地变更与提交")), sum && h("span", { className: "rc-git-tagpill", style: { background: "var(--dsw-alias-bg-layer-2)" } }, sum.branch)),
               h("div", { style: { display: "flex", gap: 6 } },
-                h("button", { className: "rc-git-op-btn", onClick: async () => { const s = await callGit("summary"); setSum(s); } }, "刷新"),
+                h("button", { className: "rc-git-op-btn", onClick: async () => { const s = await callGit("summary"); setSum(s); } }, tRc("刷新")),
                 h("button", { className: "rc-git-op-btn", onClick: () => setDrawerOpen(false) }, h(Icon, { name: "x", size: 14 }))
               )
             ),
             h("div", { style: { flex: 1, overflow: "hidden", display: "grid", gridTemplateColumns: "1.05fr 1fr", minHeight: 0 } },
               h("div", { className: "rc-git-scroll", style: { padding: 12, borderRight: "1px solid var(--dsw-alias-border-l2)", overflowY: "auto" } },
-                allChangeCount === 0 && h("div", { style: { padding: 20, fontSize: 12, color: "var(--dsw-alias-label-tertiary)" } }, "工作区很干净，没有未提交的文件改动。"),
-                [["conflicted", "冲突文件（需先解决）"], ["staged", "已暂存更改 (Staged)"], ["unstaged", "未暂存更改 (Unstaged)"], ["untracked", "未跟踪文件 (Untracked)"]].map(([gk, title]) => {
+                allChangeCount === 0 && h("div", { style: { padding: 20, fontSize: 12, color: "var(--dsw-alias-label-tertiary)" } }, tRc("工作区很干净，没有未提交的文件改动。")),
+                [["conflicted", tRc("冲突文件（需先解决）")], ["staged", tRc("已暂存更改 (Staged)")], ["unstaged", tRc("未暂存更改 (Unstaged)")], ["untracked", tRc("未跟踪文件 (Untracked)")]].map(([gk, title]) => {
                   const list = (sum && sum.changes && sum.changes[gk]) || [];
                   if (!list.length) return null;
                   return h("div", { key: gk, style: { marginBottom: 14 } },
                     h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6, flexWrap: "wrap", gap: 4 } },
                       h("span", { style: { fontSize: 12, fontWeight: 650 } }, title + " (" + list.length + ")"),
                       h("div", { style: { display: "flex", gap: 4 } },
-                        gk !== "staged" && h("button", { className: "rc-git-op-btn", style: { fontSize: 11, padding: "2px 6px" }, onClick: () => doAction("stage", { paths: list.map(f => f.path) }, "暂存文件") }, "暂存全部"),
-                        gk === "staged" && h("button", { className: "rc-git-op-btn", style: { fontSize: 11, padding: "2px 6px" }, onClick: () => doAction("unstage", { paths: list.map(f => f.path) }, "取消暂存") }, "全部取消暂存"),
-                        (gk === "unstaged" || gk === "untracked") && h("button", { className: "rc-git-op-btn rc-git-op-danger", style: { fontSize: 11, padding: "2px 6px" }, onClick: async () => { if (await uiConfirm({ title: "丢弃本地改动", message: "确认丢弃所选分组的文件改动？此操作不可恢复！", danger: true, okText: "丢弃改动" })) doAction("discard", { paths: list.map(f => f.path), untracked: gk === "untracked", confirm: true }, "丢弃改动"); } }, "丢弃")
+                        gk !== "staged" && h("button", { className: "rc-git-op-btn", style: { fontSize: 11, padding: "2px 6px" }, onClick: () => doAction("stage", { paths: list.map(f => f.path) }, tRc("暂存文件")) }, tRc("暂存全部")),
+                        gk === "staged" && h("button", { className: "rc-git-op-btn", style: { fontSize: 11, padding: "2px 6px" }, onClick: () => doAction("unstage", { paths: list.map(f => f.path) }, tRc("取消暂存")) }, tRc("全部取消暂存")),
+                        (gk === "unstaged" || gk === "untracked") && h("button", { className: "rc-git-op-btn rc-git-op-danger", style: { fontSize: 11, padding: "2px 6px" }, onClick: async () => { if (await uiConfirm({ title: tRc("丢弃本地改动"), message: tRc("确认丢弃所选分组的文件改动？此操作不可恢复！"), danger: true, okText: tRc("丢弃改动") })) doAction("discard", { paths: list.map(f => f.path), untracked: gk === "untracked", confirm: true }, tRc("丢弃改动")); } }, tRc("丢弃"))
                       )
                     ),
                     list.map(f => h("div", { key: gk + f.path, style: { display: "flex", alignItems: "center", gap: 6, padding: "5px 6px", borderRadius: 6, background: "transparent" } },
                       h("input", { type: "checkbox", checked: !!selPaths[f.path], onChange: e => setSelPaths(s => ({ ...s, [f.path]: e.target.checked })) }),
                       h("span", { className: "rc-git-tagpill", style: { minWidth: 22, justifyContent: "center", background: "var(--dsw-alias-bg-layer-2)", fontFamily: "monospace" } }, (f.index || " ").trim() || (f.worktree || " ").trim()),
-                      h("span", { style: { flex: 1, fontSize: 11.5, fontFamily: "monospace", cursor: "pointer", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, onClick: () => openChangeFile(f, gk), title: f.path + "（点击查看行级 diff）" }, f.path),
+                      h("span", { style: { flex: 1, fontSize: 11.5, fontFamily: "monospace", cursor: "pointer", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, onClick: () => openChangeFile(f, gk), title: f.path + tRc("（点击查看行级 diff）") }, f.path),
                       h("span", { style: { fontSize: 10.5, fontFamily: "monospace", flexShrink: 0 } }, h("span", { style: { color: "var(--dsw-alias-state-success-primary)" } }, "+" + (f.additions || 0)), " ", h("span", { style: { color: "var(--dsw-alias-state-error-primary)" } }, "-" + (f.deletions || 0))),
-                      gk !== "staged" && h("button", { className: "rc-git-op-btn", style: { fontSize: 10, padding: "1px 5px" }, onClick: () => doAction("stage", { paths: [f.path] }, "暂存") }, "暂存"),
-                      gk === "staged" && h("button", { className: "rc-git-op-btn", style: { fontSize: 10, padding: "1px 5px" }, onClick: () => doAction("unstage", { paths: [f.path] }, "取消暂存") }, "取消")
+                      gk !== "staged" && h("button", { className: "rc-git-op-btn", style: { fontSize: 10, padding: "1px 5px" }, onClick: () => doAction("stage", { paths: [f.path] }, tRc("暂存")) }, tRc("暂存")),
+                      gk === "staged" && h("button", { className: "rc-git-op-btn", style: { fontSize: 10, padding: "1px 5px" }, onClick: () => doAction("unstage", { paths: [f.path] }, tRc("取消暂存")) }, tRc("取消"))
                     ))
                   );
                 })
               ),
               h("div", { style: { display: "flex", flexDirection: "column", minHeight: 0 } },
                 h("div", { className: "rc-git-diffbox rc-git-scroll" },
-                  diffLines.length === 0 ? h("div", { style: { padding: 14, fontFamily: "inherit", fontSize: 12, color: "var(--dsw-alias-label-tertiary)" } }, "点击左侧文件名预览行级 Diff；勾选文件后可只提交勾选部分（留空则提交已暂存文件）。") :
+                  diffLines.length === 0 ? h("div", { style: { padding: 14, fontFamily: "inherit", fontSize: 12, color: "var(--dsw-alias-label-tertiary)" } }, tRc("点击左侧文件名预览行级 Diff；勾选文件后可只提交勾选部分（留空则提交已暂存文件）。")) :
                   diffLines.map((ln, idx) => {
                     if (ln.type === "meta") return null;
                     const cls = ln.type === "hunk" ? "rc-git-hunk" : ln.type === "add" ? "rc-git-add" : ln.type === "del" ? "rc-git-del" : "";
@@ -1583,16 +1591,16 @@ window.__ModuleLoader__.load({
                   })
                 ),
                 h("div", { style: { borderTop: "1px solid var(--dsw-alias-border-l2)", padding: 12, background: "var(--dsw-alias-card-fill, var(--dsw-alias-bg-base))" } },
-                  h("div", { style: { fontSize: 12, fontWeight: 600, marginBottom: 6 } }, "提交说明（Git Hooks 正常执行，不会绕过 check-merge-loss）"),
-                  h("textarea", { className: "rc-git-input", rows: 3, placeholder: "例如：fix(app-module): 修复某业务逻辑", value: msg, onChange: e => setMsg(e.target.value), style: { resize: "vertical" } }),
+                  h("div", { style: { fontSize: 12, fontWeight: 600, marginBottom: 6 } }, tRc("提交说明（Git Hooks 正常执行，不会绕过 check-merge-loss）")),
+                  h("textarea", { className: "rc-git-input", rows: 3, placeholder: tRc("例如：fix(app-module): 修复某业务逻辑"), value: msg, onChange: e => setMsg(e.target.value), style: { resize: "vertical" } }),
                   h("div", { style: { display: "flex", gap: 12, marginTop: 8, fontSize: 11.5, flexWrap: "wrap" } },
-                    h("label", { style: { display: "flex", gap: 5, alignItems: "center", cursor: "pointer" } }, h("input", { type: "checkbox", checked: amend, onChange: e => setAmend(e.target.checked) }), "--amend 修订上次提交"),
-                    h("label", { style: { display: "flex", gap: 5, alignItems: "center", cursor: "pointer" } }, h("input", { type: "checkbox", checked: commitPush, onChange: e => setCommitPush(e.target.checked) }), "提交后推送到远程")
+                    h("label", { style: { display: "flex", gap: 5, alignItems: "center", cursor: "pointer" } }, h("input", { type: "checkbox", checked: amend, onChange: e => setAmend(e.target.checked) }), tRc("--amend 修订上次提交")),
+                    h("label", { style: { display: "flex", gap: 5, alignItems: "center", cursor: "pointer" } }, h("input", { type: "checkbox", checked: commitPush, onChange: e => setCommitPush(e.target.checked) }), tRc("提交后推送到远程"))
                   ),
                   h("div", { style: { display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" } },
-                    h("button", { className: "rc-git-op-btn rc-git-op-primary", disabled: busy !== "", onClick: doCommit }, h(Icon, { name: "check", size: 13 }), "提交"),
-                    h("button", { className: "rc-git-op-btn", onClick: () => { const paths = Object.keys(selPaths).filter(p => selPaths[p]); if (!paths.length) return setBanner({ type: "warn", text: "请先勾选文件" }); doAction("stage", { paths }, "暂存勾选"); } }, "暂存勾选"),
-                    h("button", { className: "rc-git-op-btn", onClick: () => { const paths = Object.keys(selPaths).filter(p => selPaths[p]); if (!paths.length) return setBanner({ type: "warn", text: "请先勾选文件" }); doAction("unstage", { paths }, "取消暂存"); } }, "取消暂存")
+                    h("button", { className: "rc-git-op-btn rc-git-op-primary", disabled: busy !== "", onClick: doCommit }, h(Icon, { name: "check", size: 13 }), tRc("提交")),
+                    h("button", { className: "rc-git-op-btn", onClick: () => { const paths = Object.keys(selPaths).filter(p => selPaths[p]); if (!paths.length) return setBanner({ type: "warn", text: tRc("请先勾选文件") }); doAction("stage", { paths }, tRc("暂存勾选")); } }, tRc("暂存勾选")),
+                    h("button", { className: "rc-git-op-btn", onClick: () => { const paths = Object.keys(selPaths).filter(p => selPaths[p]); if (!paths.length) return setBanner({ type: "warn", text: tRc("请先勾选文件") }); doAction("unstage", { paths }, tRc("取消暂存")); } }, tRc("取消暂存"))
                   )
                 )
               )
@@ -1604,78 +1612,78 @@ window.__ModuleLoader__.load({
           h("div", { className: "rc-git-modal" },
             h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 } },
               h("h3", { style: { margin: 0, fontSize: 15, color: "var(--dsw-alias-label-primary)" } },
-                ({ newBranch: "新建 / 检出分支", tag: "创建 Git 标签", merge: "合并分支 (Merge)", rebase: "变基 (Rebase)", push: "推送到远程 (Push)", pull: "拉取更新 (Pull)", reset: "重置分支 (Reset)", cherryPick: "优选提交 (Cherry-pick)", revert: "反向回退 (Revert)", stash: "贮藏管理 (Stash)", renameBranch: "重命名分支 (Rename)" })[modal.kind] || modal.kind
+                ({ newBranch: tRc("新建 / 检出分支"), tag: tRc("创建 Git 标签"), merge: tRc("合并分支 (Merge)"), rebase: tRc("变基 (Rebase)"), push: tRc("推送到远程 (Push)"), pull: tRc("拉取更新 (Pull)"), reset: tRc("重置分支 (Reset)"), cherryPick: tRc("优选提交 (Cherry-pick)"), revert: tRc("反向回退 (Revert)"), stash: tRc("贮藏管理 (Stash)"), renameBranch: tRc("重命名分支 (Rename)") })[modal.kind] || modal.kind
               ),
               h("button", { className: "rc-git-op-btn", onClick: () => setModal(null) }, h(Icon, { name: "x", size: 13 }))
             ),
             h("div", { style: { display: "flex", flexDirection: "column", gap: 11 } },
               modal.kind === "newBranch" && h(React.Fragment, null,
-                h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, "新分支名称"), h("input", { className: "rc-git-input", placeholder: "如 feat/xxx-document", value: mForm.name || "", onChange: e => setMForm({ ...mForm, name: e.target.value }) })),
-                h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, "起点分支 / 提交（Start point）"), h("input", { className: "rc-git-input", value: mForm.startPoint || "", onChange: e => setMForm({ ...mForm, startPoint: e.target.value }) })),
-                h("label", { style: { display: "flex", gap: 6, fontSize: 12 } }, h("input", { type: "checkbox", checked: mForm.checkoutNow !== false, onChange: e => setMForm({ ...mForm, checkoutNow: e.target.checked }) }), "创建后立即切换"),
-                h("label", { style: { display: "flex", gap: 6, fontSize: 12 } }, h("input", { type: "checkbox", checked: !!mForm.track, onChange: e => setMForm({ ...mForm, track: e.target.checked }) }), "跟踪远程上游 (--track)")
+                h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, tRc("新分支名称")), h("input", { className: "rc-git-input", placeholder: tRc("如 feat/my-feature"), value: mForm.name || "", onChange: e => setMForm({ ...mForm, name: e.target.value }) })),
+                h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, tRc("起点分支 / 提交（Start point）")), h("input", { className: "rc-git-input", value: mForm.startPoint || "", onChange: e => setMForm({ ...mForm, startPoint: e.target.value }) })),
+                h("label", { style: { display: "flex", gap: 6, fontSize: 12 } }, h("input", { type: "checkbox", checked: mForm.checkoutNow !== false, onChange: e => setMForm({ ...mForm, checkoutNow: e.target.checked }) }), tRc("创建后立即切换")),
+                h("label", { style: { display: "flex", gap: 6, fontSize: 12 } }, h("input", { type: "checkbox", checked: !!mForm.track, onChange: e => setMForm({ ...mForm, track: e.target.checked }) }), tRc("跟踪远程上游 (--track)"))
               ),
               modal.kind === "renameBranch" && h("div", null,
-                h("div", { style: { fontSize: 12, marginBottom: 4 } }, "原分支名"), h("input", { className: "rc-git-input", value: mForm.oldName || "", readOnly: true }),
-                h("div", { style: { fontSize: 12, margin: "10px 0 4px" } }, "新分支名称"), h("input", { className: "rc-git-input", value: mForm.name || "", autoFocus: true, placeholder: "输入新分支名", onChange: e => setMForm({ ...mForm, name: e.target.value }) })
+                h("div", { style: { fontSize: 12, marginBottom: 4 } }, tRc("原分支名")), h("input", { className: "rc-git-input", value: mForm.oldName || "", readOnly: true }),
+                h("div", { style: { fontSize: 12, margin: "10px 0 4px" } }, tRc("新分支名称")), h("input", { className: "rc-git-input", value: mForm.name || "", autoFocus: true, placeholder: tRc("输入新分支名"), onChange: e => setMForm({ ...mForm, name: e.target.value }) })
               ),
               modal.kind === "tag" && h(React.Fragment, null,
-                h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, "标签名称"), h("input", { className: "rc-git-input", placeholder: "如 v1.0.0", value: mForm.name || "", onChange: e => setMForm({ ...mForm, name: e.target.value }) })),
-                h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, "目标提交（留空为 HEAD）"), h("input", { className: "rc-git-input", value: mForm.hash || "", onChange: e => setMForm({ ...mForm, hash: e.target.value }) })),
-                h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, "附注信息（填写则创建带注释标签 -a）"), h("input", { className: "rc-git-input", value: mForm.message || "", onChange: e => setMForm({ ...mForm, message: e.target.value }) }))
+                h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, tRc("标签名称")), h("input", { className: "rc-git-input", placeholder: tRc("如 v1.0.0"), value: mForm.name || "", onChange: e => setMForm({ ...mForm, name: e.target.value }) })),
+                h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, tRc("目标提交（留空为 HEAD）")), h("input", { className: "rc-git-input", value: mForm.hash || "", onChange: e => setMForm({ ...mForm, hash: e.target.value }) })),
+                h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, tRc("附注信息（填写则创建带注释标签 -a）")), h("input", { className: "rc-git-input", value: mForm.message || "", onChange: e => setMForm({ ...mForm, message: e.target.value }) }))
               ),
               modal.kind === "merge" && h(React.Fragment, null,
-                h("div", { style: { padding: 9, borderRadius: 8, background: "var(--dsw-alias-bg-layer-2)", fontSize: 12 } }, "将来源分支合入当前分支：", h("b", null, sum && sum.branch)),
-                h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, "来源分支（本地或远程，如 main-dev）"),
-                  h("input", { className: "rc-git-input", list: "rc-git-merge-refs", value: mForm.branch || "", onChange: e => setMForm({ ...mForm, branch: e.target.value }), placeholder: "输入或选择来源分支" }),
+                h("div", { style: { padding: 9, borderRadius: 8, background: "var(--dsw-alias-bg-layer-2)", fontSize: 12 } }, tRc("将来源分支合入当前分支："), h("b", null, sum && sum.branch)),
+                h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, tRc("来源分支（本地或远程，如 main-dev）")),
+                  h("input", { className: "rc-git-input", list: "rc-git-merge-refs", value: mForm.branch || "", onChange: e => setMForm({ ...mForm, branch: e.target.value }), placeholder: tRc("输入或选择来源分支") }),
                   h("datalist", { id: "rc-git-merge-refs" }, [...(br.local || []), ...(br.remote || [])].map(b => h("option", { key: b.name, value: b.name })))
                 ),
-                h("label", { style: { display: "flex", gap: 6, fontSize: 12 } }, h("input", { type: "checkbox", checked: !!mForm.ffOnly, onChange: e => setMForm({ ...mForm, ffOnly: e.target.checked, noFf: false }) }), "仅快进 (--ff-only)"),
-                h("label", { style: { display: "flex", gap: 6, fontSize: 12 } }, h("input", { type: "checkbox", checked: !!mForm.noFf, onChange: e => setMForm({ ...mForm, noFf: e.target.checked, ffOnly: false }) }), "强制生成合并提交 (--no-ff)"),
-                h("label", { style: { display: "flex", gap: 6, fontSize: 11.5 } }, h("input", { type: "checkbox", checked: !!mForm.allowDir, onChange: e => setMForm({ ...mForm, allowDir: e.target.checked }) }), "我已确认合并方向（覆盖分支方向保护提示）")
+                h("label", { style: { display: "flex", gap: 6, fontSize: 12 } }, h("input", { type: "checkbox", checked: !!mForm.ffOnly, onChange: e => setMForm({ ...mForm, ffOnly: e.target.checked, noFf: false }) }), tRc("仅快进 (--ff-only)")),
+                h("label", { style: { display: "flex", gap: 6, fontSize: 12 } }, h("input", { type: "checkbox", checked: !!mForm.noFf, onChange: e => setMForm({ ...mForm, noFf: e.target.checked, ffOnly: false }) }), tRc("强制生成合并提交 (--no-ff)")),
+                h("label", { style: { display: "flex", gap: 6, fontSize: 11.5 } }, h("input", { type: "checkbox", checked: !!mForm.allowDir, onChange: e => setMForm({ ...mForm, allowDir: e.target.checked }) }), tRc("我已确认合并方向（覆盖分支方向保护提示）"))
               ),
-              modal.kind === "rebase" && h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, "变基到目标分支 / 提交（onto）"), h("input", { className: "rc-git-input", value: mForm.onto || "", onChange: e => setMForm({ ...mForm, onto: e.target.value }) })),
-              modal.kind === "pull" && h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, "拉取模式"),
+              modal.kind === "rebase" && h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, tRc("变基到目标分支 / 提交（onto）")), h("input", { className: "rc-git-input", value: mForm.onto || "", onChange: e => setMForm({ ...mForm, onto: e.target.value }) })),
+              modal.kind === "pull" && h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, tRc("拉取模式")),
                 h("select", { className: "rc-git-input", value: mForm.mode || "ff-only", onChange: e => setMForm({ ...mForm, mode: e.target.value }) },
-                  h("option", { value: "ff-only" }, "仅快进 (--ff-only，最安全)"), h("option", { value: "merge" }, "合并拉取 (--no-rebase)"), h("option", { value: "rebase" }, "变基拉取 (--rebase)"))
+                  h("option", { value: "ff-only" }, tRc("仅快进 (--ff-only，最安全)")), h("option", { value: "merge" }, tRc("合并拉取 (--no-rebase)")), h("option", { value: "rebase" }, tRc("变基拉取 (--rebase)")))
               ),
               modal.kind === "push" && h(React.Fragment, null,
-                h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, "远程名称"), h("input", { className: "rc-git-input", value: mForm.remote || "origin", onChange: e => setMForm({ ...mForm, remote: e.target.value }) })),
-                h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, "要推送的本地分支"), h("input", { className: "rc-git-input", value: mForm.branch || "", onChange: e => setMForm({ ...mForm, branch: e.target.value, dstBranch: e.target.value }) })), h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, "目标远程分支名（默认同本地分支名）"), h("input", { className: "rc-git-input", value: mForm.dstBranch || mForm.branch || "", onChange: e => setMForm({ ...mForm, dstBranch: e.target.value }) })),
-                h("label", { style: { display: "flex", gap: 6, fontSize: 12 } }, h("input", { type: "checkbox", checked: !!mForm.setUpstream, onChange: e => setMForm({ ...mForm, setUpstream: e.target.checked }) }), "设置上游 (--set-upstream)"),
-                (mForm.branch || (sum && sum.branch)) !== "main-dev" && h("label", { style: { display: "flex", gap: 6, fontSize: 12, color: "var(--dsw-alias-state-error-primary)" } }, h("input", { type: "checkbox", checked: !!mForm.force, onChange: e => setMForm({ ...mForm, force: e.target.checked }) }), "安全强推 (--force-with-lease，main-dev 禁用)")
+                h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, tRc("远程名称")), h("input", { className: "rc-git-input", value: mForm.remote || "origin", onChange: e => setMForm({ ...mForm, remote: e.target.value }) })),
+                h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, tRc("要推送的本地分支")), h("input", { className: "rc-git-input", value: mForm.branch || "", onChange: e => setMForm({ ...mForm, branch: e.target.value, dstBranch: e.target.value }) })), h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, tRc("目标远程分支名（默认同本地分支名）")), h("input", { className: "rc-git-input", value: mForm.dstBranch || mForm.branch || "", onChange: e => setMForm({ ...mForm, dstBranch: e.target.value }) })),
+                h("label", { style: { display: "flex", gap: 6, fontSize: 12 } }, h("input", { type: "checkbox", checked: !!mForm.setUpstream, onChange: e => setMForm({ ...mForm, setUpstream: e.target.checked }) }), tRc("设置上游 (--set-upstream)")),
+                (mForm.branch || (sum && sum.branch)) !== "main-dev" && h("label", { style: { display: "flex", gap: 6, fontSize: 12, color: "var(--dsw-alias-state-error-primary)" } }, h("input", { type: "checkbox", checked: !!mForm.force, onChange: e => setMForm({ ...mForm, force: e.target.checked }) }), tRc("安全强推 (--force-with-lease，main-dev 禁用)"))
               ),
-              modal.kind === "reset" && h("div", null, h("div", { style: { fontSize: 12, marginBottom: 6 } }, "重置模式（目标 " + String(mForm.hash || "").slice(0, 10) + "）"),
-                h("select", { className: "rc-git-input", value: mForm.mode || "mixed", onChange: e => setMForm({ ...mForm, mode: e.target.value }) }, h("option", { value: "soft" }, "--soft 保留工作区与暂存区"), h("option", { value: "mixed" }, "--mixed 保留工作区（默认）"), h("option", { value: "hard" }, "--hard 丢弃工作区改动"))
+              modal.kind === "reset" && h("div", null, h("div", { style: { fontSize: 12, marginBottom: 6 } }, tRc("重置模式（目标 ") + String(mForm.hash || "").slice(0, 10) + "）"),
+                h("select", { className: "rc-git-input", value: mForm.mode || "mixed", onChange: e => setMForm({ ...mForm, mode: e.target.value }) }, h("option", { value: "soft" }, tRc("--soft 保留工作区与暂存区")), h("option", { value: "mixed" }, tRc("--mixed 保留工作区（默认）")), h("option", { value: "hard" }, tRc("--hard 丢弃工作区改动")))
               ),
-              modal.kind === "cherryPick" && h("div", null, h("div", { style: { fontSize: 12, marginBottom: 8 } }, "将优选提交 " + ((mForm.hashes || []).join(", ")) + " 到当前分支（" + (sum && sum.branch) + "）"),
-                h("label", { style: { display: "flex", gap: 6, fontSize: 12 } }, h("input", { type: "checkbox", checked: !!mForm.fromTest, onChange: e => setMForm({ ...mForm, fromTest: e.target.checked, allowRule: true }) }), "提交来源于测试集成分支")
+              modal.kind === "cherryPick" && h("div", null, h("div", { style: { fontSize: 12, marginBottom: 8 } }, tRc("将优选提交 ") + ((mForm.hashes || []).join(", ")) + tRc(" 到当前分支（") + (sum && sum.branch) + "）"),
+                h("label", { style: { display: "flex", gap: 6, fontSize: 12 } }, h("input", { type: "checkbox", checked: !!mForm.fromTest, onChange: e => setMForm({ ...mForm, fromTest: e.target.checked, allowRule: true }) }), tRc("提交来源于测试集成分支"))
               ),
-              modal.kind === "revert" && h("div", { style: { fontSize: 12.5 } }, "将对提交 " + String(mForm.hash || "").slice(0, 10) + " 生成一个反向提交来撤销其改动，不改写历史。"),
+              modal.kind === "revert" && h("div", { style: { fontSize: 12.5 } }, tRc("将对提交 ") + String(mForm.hash || "").slice(0, 10) + tRc(" 生成一个反向提交来撤销其改动，不改写历史。")),
               modal.kind === "stash" && h(React.Fragment, null,
-                h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, "保存当前工作区改动为新贮藏"),
-                  h("input", { className: "rc-git-input", placeholder: "贮藏备注（可选）", value: mForm.message || "", onChange: e => setMForm({ ...mForm, message: e.target.value }) }),
+                h("div", null, h("div", { style: { fontSize: 12, marginBottom: 4 } }, tRc("保存当前工作区改动为新贮藏")),
+                  h("input", { className: "rc-git-input", placeholder: tRc("贮藏备注（可选）"), value: mForm.message || "", onChange: e => setMForm({ ...mForm, message: e.target.value }) }),
                   h("div", { style: { display: "flex", gap: 8, marginTop: 8, alignItems: "center" } },
-                    h("button", { className: "rc-git-op-btn rc-git-op-primary", onClick: async () => { await doAction("stashPush", { message: mForm.message, includeUntracked: mForm.includeUntracked !== false }, "保存贮藏"); const r = await callGit("stashList"); setStashList(r.stashes || []); } }, "保存贮藏"),
-                    h("label", { style: { display: "flex", gap: 4, fontSize: 11.5 } }, h("input", { type: "checkbox", checked: mForm.includeUntracked !== false, onChange: e => setMForm({ ...mForm, includeUntracked: e.target.checked }) }), "包含未跟踪文件")
+                    h("button", { className: "rc-git-op-btn rc-git-op-primary", onClick: async () => { await doAction("stashPush", { message: mForm.message, includeUntracked: mForm.includeUntracked !== false }, tRc("保存贮藏")); const r = await callGit("stashList"); setStashList(r.stashes || []); } }, tRc("保存贮藏")),
+                    h("label", { style: { display: "flex", gap: 4, fontSize: 11.5 } }, h("input", { type: "checkbox", checked: mForm.includeUntracked !== false, onChange: e => setMForm({ ...mForm, includeUntracked: e.target.checked }) }), tRc("包含未跟踪文件"))
                   )
                 ),
-                h("div", { style: { marginTop: 8 } }, h("div", { style: { fontSize: 12, fontWeight: 600, marginBottom: 6 } }, "贮藏列表 (" + stashList.length + ")"),
-                  stashList.length === 0 ? h("div", { style: { fontSize: 12, color: "var(--dsw-alias-label-tertiary)" } }, "暂无贮藏") :
+                h("div", { style: { marginTop: 8 } }, h("div", { style: { fontSize: 12, fontWeight: 600, marginBottom: 6 } }, tRc("贮藏列表 (") + stashList.length + ")"),
+                  stashList.length === 0 ? h("div", { style: { fontSize: 12, color: "var(--dsw-alias-label-tertiary)" } }, tRc("暂无贮藏")) :
                   stashList.map(s => h("div", { key: s.ref, style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, padding: "7px 8px", borderRadius: 8, background: "var(--dsw-alias-bg-layer-2)", marginBottom: 6 } },
                     h("div", { style: { minWidth: 0, flex: 1 } }, h("div", { style: { fontSize: 12, fontWeight: 600 } }, s.ref + " " + s.subject), h("div", { style: { fontSize: 10.5, color: "var(--dsw-alias-label-tertiary)" } }, fmtDateShort(s.date))),
                     h("div", { style: { display: "flex", gap: 4 } },
-                      h("button", { className: "rc-git-op-btn", style: { fontSize: 11, padding: "3px 6px" }, onClick: async () => { await doAction("stashApply", { ref: s.ref, pop: false }, "应用贮藏"); const r = await callGit("stashList"); setStashList(r.stashes || []); } }, "应用"),
-                      h("button", { className: "rc-git-op-btn", style: { fontSize: 11, padding: "3px 6px" }, onClick: async () => { await doAction("stashApply", { ref: s.ref, pop: true }, "弹出贮藏"); const r = await callGit("stashList"); setStashList(r.stashes || []); } }, "弹出"),
-                      h("button", { className: "rc-git-op-btn rc-git-op-danger", style: { fontSize: 11, padding: "3px 6px" }, onClick: async () => { if (await uiConfirm({ title: "删除贮藏", message: "确认删除贮藏记录 " + s.ref + "？", danger: true, okText: "删除" })) { await doAction("stashDrop", { ref: s.ref, confirm: true }, "删除贮藏"); const r = await callGit("stashList"); setStashList(r.stashes || []); } } }, "删除")
+                      h("button", { className: "rc-git-op-btn", style: { fontSize: 11, padding: "3px 6px" }, onClick: async () => { await doAction("stashApply", { ref: s.ref, pop: false }, tRc("应用贮藏")); const r = await callGit("stashList"); setStashList(r.stashes || []); } }, tRc("应用")),
+                      h("button", { className: "rc-git-op-btn", style: { fontSize: 11, padding: "3px 6px" }, onClick: async () => { await doAction("stashApply", { ref: s.ref, pop: true }, tRc("弹出贮藏")); const r = await callGit("stashList"); setStashList(r.stashes || []); } }, tRc("弹出")),
+                      h("button", { className: "rc-git-op-btn rc-git-op-danger", style: { fontSize: 11, padding: "3px 6px" }, onClick: async () => { if (await uiConfirm({ title: tRc("删除贮藏"), message: tRc("确认删除贮藏记录 ") + s.ref + "？", danger: true, okText: tRc("删除") })) { await doAction("stashDrop", { ref: s.ref, confirm: true }, tRc("删除贮藏")); const r = await callGit("stashList"); setStashList(r.stashes || []); } } }, tRc("删除"))
                     )
                   ))
                 )
               )
             ),
             modal.kind !== "stash" && h("div", { style: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 18 } },
-              h("button", { className: "rc-git-op-btn", onClick: () => setModal(null) }, "取消"),
-              h("button", { className: "rc-git-op-btn rc-git-op-primary", disabled: busy !== "", onClick: submitModal }, busy ? "执行中…" : "确认执行")
+              h("button", { className: "rc-git-op-btn", onClick: () => setModal(null) }, tRc("取消")),
+              h("button", { className: "rc-git-op-btn rc-git-op-primary", disabled: busy !== "", onClick: submitModal }, busy ? tRc("执行中…") : tRc("确认执行"))
             )
           )
         ),
@@ -1683,17 +1691,17 @@ window.__ModuleLoader__.load({
         incomingInfo && h("div", { className: "rc-git-mask", onClick: e => { if (e.target === e.currentTarget) setIncomingInfo(null); } },
           h("div", { className: "rc-git-modal", style: { width: "min(640px, 92vw)" } },
             h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 } },
-              h("div", { style: { fontWeight: 650, fontSize: 13, color: "var(--dsw-alias-label-primary)" } }, "「" + incomingInfo.branch + "」相对当前分支领先的提交（共 " + incomingInfo.count + " 个）"),
-              h("button", { className: "rc-git-op-btn", onClick: () => setIncomingInfo(null) }, "关闭")
+              h("div", { style: { fontWeight: 650, fontSize: 13, color: "var(--dsw-alias-label-primary)" } }, "「" + incomingInfo.branch + tRc("」相对当前分支领先的提交（共 ") + incomingInfo.count + tRc(" 个）")),
+              h("button", { className: "rc-git-op-btn", onClick: () => setIncomingInfo(null) }, tRc("关闭"))
             ),
             incomingInfo.commits.length === 0
-              ? h("div", { style: { fontSize: 12, color: "var(--dsw-alias-label-tertiary)", padding: "18px 0" } }, "当前分支已包含该分支的全部提交（或两者一致）。")
+              ? h("div", { style: { fontSize: 12, color: "var(--dsw-alias-label-tertiary)", padding: "18px 0" } }, tRc("当前分支已包含该分支的全部提交（或两者一致）。"))
               : h("div", { style: { maxHeight: "52vh", overflowY: "auto", border: "1px solid var(--dsw-alias-border-l2)", borderRadius: 8 } },
                   incomingInfo.commits.map((c, i) => h("div", { key: c.hash, style: { display: "flex", alignItems: "center", gap: 10, padding: "8px 12px", borderTop: i ? "1px solid var(--dsw-alias-border-l1)" : "none", fontSize: 12, color: "var(--dsw-alias-label-primary)" } },
                     h("span", { style: { fontFamily: "monospace", color: "var(--dsw-alias-brand-primary)", flexShrink: 0 } }, c.shortHash),
                     h("span", { style: { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, c.subject),
                     h("span", { style: { color: "var(--dsw-alias-label-tertiary)", fontSize: 11, flexShrink: 0 } }, c.author),
-                    h("button", { className: "rc-git-op-btn", onClick: () => { openModal("cherryPick", { hash: c.hash, hashes: [c.hash] }); setIncomingInfo(null); } }, "优选")
+                    h("button", { className: "rc-git-op-btn", onClick: () => { openModal("cherryPick", { hash: c.hash, hashes: [c.hash] }); setIncomingInfo(null); } }, tRc("优选"))
                   ))
                 )
           )
@@ -1703,6 +1711,12 @@ window.__ModuleLoader__.load({
 
 
     function ReleaseCenterView() {
+      const [langVer, setLangVer] = useState(rcLang);
+      useEffect(() => {
+        const onLangChange = () => setLangVer(rcLang);
+        window.addEventListener("rc-lang-change", onLangChange);
+        return () => window.removeEventListener("rc-lang-change", onLangChange);
+      }, []);
       const [tab, setTab] = useState("build");
       const [dash, setDash] = useState(null);
       const [loading, setLoading] = useState(true);
@@ -1785,7 +1799,7 @@ window.__ModuleLoader__.load({
             }
           }
         } catch (e) {
-          setBanner({ type: "err", text: "加载打包中心状态失败：" + e.message });
+          setBanner({ type: "err", text: tRc("加载打包中心状态失败：") + e.message });
         } finally { setLoading(false); }
       }, [wsDir]);
 
@@ -1835,7 +1849,7 @@ window.__ModuleLoader__.load({
               logOffsetRef.current = lg.offset || logOffsetRef.current;
             }
           } catch (e) {
-            if (!stopped) setLogErr("日志连接暂时中断：" + e.message + "（自动重试中）");
+            if (!stopped) setLogErr(tRc("日志连接暂时中断：") + e.message + tRc("（自动重试中）"));
           }
           if (!stopped) timer = setTimeout(tick, 2200);
         }
@@ -1852,13 +1866,13 @@ window.__ModuleLoader__.load({
         try {
           const d = await runTool("rc_workspace_inspect", { workspace_dir: wsDir });
           setWsInspect(d); setInspectedDir((wsDir || "").trim());
-        } catch (e) { setBanner({ type: "err", text: "工作区检查失败：" + e.message }); }
+        } catch (e) { setBanner({ type: "err", text: tRc("工作区检查失败：") + e.message }); }
         finally { setBusyAction(""); }
       }
 
       async function saveDefaultBranch(branchToSave) {
         const val = (branchToSave !== undefined ? branchToSave : defaultBranch) || bBranch || fBranch;
-        if (!val) { setBanner({ type: "err", text: "请先选择一个默认分支" }); return; }
+        if (!val) { setBanner({ type: "err", text: tRc("请先选择一个默认分支") }); return; }
         setBusyAction("saveDefault");
         try {
           const r = await runTool("rc_config_set", { values: { default_branch: val } });
@@ -1866,9 +1880,9 @@ window.__ModuleLoader__.load({
           setDefaultBranch(val);
           if (!bBranch || bBranch === prevDefault) setBBranch(val);
           if (!fBranch || fBranch === prevDefault) setFBranch(val);
-          setBanner({ type: "ok", text: "默认打包分支已设为「" + val + "」。" + (r.note || "") });
+          setBanner({ type: "ok", text: tRc("默认打包分支已设为「") + val + "」。" + (r.note || "") });
           await refreshDashboard(wsDir);
-        } catch (e) { setBanner({ type: "err", text: "保存默认分支失败：" + e.message }); }
+        } catch (e) { setBanner({ type: "err", text: tRc("保存默认分支失败：") + e.message }); }
         finally { setBusyAction(""); }
       }
 
@@ -1893,18 +1907,18 @@ window.__ModuleLoader__.load({
       }
 
       async function doPreview() {
-        if (!bEnabled && !fEnabled) { setBanner({ type: "err", text: "请至少开启后端或前端一项构建" }); return; }
+        if (!bEnabled && !fEnabled) { setBanner({ type: "err", text: tRc("请至少开启后端或前端一项构建") }); return; }
         setBusyAction("preview"); setBanner(null);
         try {
           const sig = formSig();
           const p = await runTool("rc_preview", buildArgs(false), 120000);
           p._sig = sig; setPreview(p);
-        } catch (e) { setPreview(null); setBanner({ type: "err", text: "预演未通过：" + e.message, is409: /409|未提交|切换/.test(e.message) }); }
+        } catch (e) { setPreview(null); setBanner({ type: "err", text: tRc("预演未通过：") + e.message, is409: /409|未提交|切换/.test(e.message) }); }
         finally { setBusyAction(""); }
       }
 
       async function doStartBuild(opts = {}) {
-        if (!bEnabled && !fEnabled) { setBanner({ type: "err", text: "请至少开启后端或前端一项构建" }); return; }
+        if (!bEnabled && !fEnabled) { setBanner({ type: "err", text: tRc("请至少开启后端或前端一项构建") }); return; }
         const cleanMode = !!opts.cleanMode;
         setBusyAction("build"); setBanner(null);
         try {
@@ -1915,31 +1929,31 @@ window.__ModuleLoader__.load({
           setSelectedId(b.task_id);
           await refreshTasks();
           setTab("tasks");
-          setBanner({ type: "ok", text: "构建已开始（任务 " + b.task_id.slice(0, 8) + "），下方实时跟踪日志与产物。" });
+          setBanner({ type: "ok", text: tRc("构建已开始（任务 ") + b.task_id.slice(0, 8) + tRc("），下方实时跟踪日志与产物。") });
         } catch (e) {
           const is409 = /409|未提交|切换/.test(e.message);
-          setBanner({ type: "err", text: "创建构建任务失败：" + e.message, is409 });
+          setBanner({ type: "err", text: tRc("创建构建任务失败：") + e.message, is409 });
         } finally { setBusyAction(""); }
       }
 
       async function doCancel() {
         if (!selectedId) return;
         try { await runTool("rc_cancel", { task_id: selectedId }); await refreshTasks(); }
-        catch (e) { setBanner({ type: "err", text: "取消失败：" + e.message }); }
+        catch (e) { setBanner({ type: "err", text: tRc("取消失败：") + e.message }); }
       }
 
       async function doDeleteTask(task) {
         if (!task || !task.task_id || busyAction === "delete") return;
         if (!task.can_delete) {
-          setBanner({ type: "warn", text: task.delete_block_reason || "该构建任务受保留规则保护，不能删除" });
+          setBanner({ type: "warn", text: task.delete_block_reason || tRc("该构建任务受保留规则保护，不能删除") });
           return;
         }
         const short = "#" + String(task.task_id).slice(0, 8);
         const ok = await uiConfirm({
-          title: "删除历史构建",
-          message: "确认删除历史构建 " + short + " 及其产物吗？\n将永久删除该任务记录与整个产物目录（含日志、JAR、完整物料包等），不可恢复。\n保留规则：最近一次成功构建与进行中的任务会保留；失败/已取消的已结束任务可删除。",
+          title: tRc("删除历史构建"),
+          message: tRc("确认删除历史构建 ") + short + tRc(" 及其产物吗？\n将永久删除该任务记录与整个产物目录（含日志、JAR、完整物料包等），不可恢复。\n保留规则：最近一次成功构建与进行中的任务会保留；失败/已取消的已结束任务可删除。"),
           danger: true,
-          okText: "删除构建与产物",
+          okText: tRc("删除构建与产物"),
         });
         if (!ok) return;
         setBusyAction("delete");
@@ -1952,9 +1966,9 @@ window.__ModuleLoader__.load({
             setLogText("");
           }
           await refreshTasks();
-          setBanner({ type: "ok", text: "已删除历史构建 " + short + " 及其产物。" });
+          setBanner({ type: "ok", text: tRc("已删除历史构建 ") + short + tRc(" 及其产物。") });
         } catch (e) {
-          setBanner({ type: "err", text: "删除历史构建失败：" + e.message });
+          setBanner({ type: "err", text: tRc("删除历史构建失败：") + e.message });
           await refreshTasks();
         } finally {
           setBusyAction("");
@@ -1966,9 +1980,9 @@ window.__ModuleLoader__.load({
         setBusyAction("open");
         try {
           const r = await runTool("rc_open_artifacts", { task_id: selectedId, target });
-          if (r && r.opened === false) setBanner({ type: "err", text: r.detail || "当前环境无法唤起文件管理器，请复制路径手动打开" });
-          else if (target === "bundle") setBanner({ type: "ok", text: "已定位物料压缩包：" + (r.path || "") });
-        } catch (e) { setBanner({ type: "err", text: "打开产物失败：" + e.message }); }
+          if (r && r.opened === false) setBanner({ type: "err", text: r.detail || tRc("当前环境无法唤起文件管理器，请复制路径手动打开") });
+          else if (target === "bundle") setBanner({ type: "ok", text: tRc("已定位物料压缩包：") + (r.path || "") });
+        } catch (e) { setBanner({ type: "err", text: tRc("打开产物失败：") + e.message }); }
         finally { setBusyAction(""); }
       }
 
@@ -1976,7 +1990,7 @@ window.__ModuleLoader__.load({
 
       async function switchTab(id) {
         if (id === tab) return;
-        if (tab === "config" && configDirtyRef.current && !(await uiConfirm({ title: "离开配置页签", message: "「路径与参数配置」有未保存的修改，确定要离开吗？", okText: "离开" }))) return;
+        if (tab === "config" && configDirtyRef.current && !(await uiConfirm({ title: tRc("离开配置页签"), message: tRc("「路径与参数配置」有未保存的修改，确定要离开吗？"), okText: tRc("离开") }))) return;
         setTab(id);
         if (id === "tasks") refreshTasks();
       }
@@ -1989,9 +2003,9 @@ window.__ModuleLoader__.load({
           if (key === "backend" && !bEnabled) continue;
           if (key === "frontend" && !fEnabled) continue;
           const tb = key === "backend" ? (bBranch || defaultBranch) : (fBranch || defaultBranch);
-          const name = key === "backend" ? "后端" : "前端";
-          if (info.dirty && info.branch === tb) warnings.push(name + " 当前就在目标分支 " + tb + " 且存在未提交改动——本地模式下这些未提交改动也会被打进包里！");
-          else if (info.dirty && info.branch !== tb) warnings.push(name + " 当前在 " + info.branch + " 且有未提交改动，切换到 " + tb + " 会被后端拒绝（409）以保护现场。建议先提交/stash，或点击「干净模式打包」。");
+          const name = key === "backend" ? tRc("后端") : tRc("前端");
+          if (info.dirty && info.branch === tb) warnings.push(name + tRc(" 当前就在目标分支 ") + tb + tRc(" 且存在未提交改动——本地模式下这些未提交改动也会被打进包里！"));
+          else if (info.dirty && info.branch !== tb) warnings.push(name + tRc(" 当前在 ") + info.branch + tRc(" 且有未提交改动，切换到 ") + tb + tRc(" 会被后端拒绝（409）以保护现场。建议先提交/stash，或点击「干净模式打包」。"));
         }
       }
       const wsFresh = !!wsDir.trim() && !!wsInspect && inspectedDir === wsDir.trim() && !wsInspect.error;
@@ -2005,7 +2019,7 @@ window.__ModuleLoader__.load({
       const latestSuccessSummary = latestSuccessTask ? (latestSuccessTask.plan_summary || {}) : null;
       const latestSuccessHint = latestSuccessTask
         ? [(latestSuccessSummary && latestSuccessSummary.environment || "test").toUpperCase(), ((latestSuccessSummary && latestSuccessSummary.backend && latestSuccessSummary.backend.branch) || (latestSuccessSummary && latestSuccessSummary.frontend && latestSuccessSummary.frontend.branch) || "-"), String(latestSuccessTask.created_at || "").replace("T", " ").slice(5, 16)].filter(Boolean).join(" · ")
-        : "完成一次成功构建后会在这里显示";
+        : tRc("完成一次成功构建后会在这里显示");
 
       return h("div", { className: "rc-root" },
         h("style", null, CSS),
@@ -2015,21 +2029,23 @@ window.__ModuleLoader__.load({
             h("div", { style: { display: "flex", alignItems: "center", gap: 14 } },
               h("div", { className: "rc-logo" }, h(Icon, { name: "rocket", size: 23, strokeWidth: 2 })),
               h("div", null,
-                h("h2", { className: "rc-title" }, "打包中心"),
+                h("h2", { className: "rc-title" }, tRc("打包中心")),
                 h("div", { className: "rc-subtitle" },
                   h("span", { className: "rc-pill", style: serviceOk ? { background: T.okBg, color: T.ok } : { background: T.mutedBg, color: T.sub } },
                     h("span", { className: "rc-dot" + (serviceOk ? " rc-dot-pulse" : ""), style: { background: serviceOk ? T.ok : T.dim } }),
-                    serviceOk ? "本地打包引擎运行中" : "正在连接打包引擎…"),
-                  h("span", null, "内部端口 " + ((effective && effective.port) || 18765)),
-                  defaultBranch && h("span", { className: "rc-pill", style: { background: T.brandBg, color: T.brand } }, h(Icon, { name: "branch", size: 11 }), "默认 " + defaultBranch)
+                    serviceOk ? tRc("本地打包引擎运行中") : tRc("正在连接打包引擎…")),
+                  h("span", null, tRc("内部端口 ") + ((effective && effective.port) || 18765)),
+                  defaultBranch && h("span", { className: "rc-pill", style: { background: T.brandBg, color: T.brand } }, h(Icon, { name: "branch", size: 11 }), tRc("默认 ") + defaultBranch)
                 )
               )
             ),
+            h("button", { className: "rc-btn rc-lang-toggle", title: "切换语言 / Switch language", style: { minWidth: 44 }, onClick: () => setRcLang(rcLang === "en" ? "zh" : "en") },
+              h("span", { style: { fontWeight: 700, fontSize: 12 } }, rcLang === "en" ? "中文" : "EN")),
             h("button", { className: "rc-btn", onClick: () => { refreshDashboard(wsDir); refreshTasks(); loadBranches(wsDir); }, disabled: loading },
-              h("span", { className: loading ? "rc-spin" : "", style: { display: "inline-flex" } }, h(Icon, { name: "refresh", size: 14 })), loading ? "刷新中…" : "刷新状态")
+              h("span", { className: loading ? "rc-spin" : "", style: { display: "inline-flex" } }, h(Icon, { name: "refresh", size: 14 })), loading ? tRc("刷新中…") : tRc("刷新状态"))
           ),
           h("div", { className: "rc-tabs" },
-            [["build", "打包工作台", "rocket"], ["git", "Git 提交历史", "branch"], ["tasks", "任务与日志" + (activeCount ? " (" + activeCount + ")" : ""), "terminal"], ["config", "路径与参数配置", "settings"]].map(([id, label, icon]) =>
+            [["build", tRc("打包工作台"), "rocket"], ["git", tRc("Git 提交历史"), "branch"], ["tasks", tRc("任务与日志") + (activeCount ? " (" + activeCount + ")" : ""), "terminal"], ["config", tRc("路径与参数配置"), "settings"]].map(([id, label, icon]) =>
               h("button", { key: id, className: "rc-tab" + (tab === id ? " rc-tab-active" : ""), onClick: () => switchTab(id) }, h(Icon, { name: icon, size: 15 }), label)
             )
           )
@@ -2039,8 +2055,8 @@ window.__ModuleLoader__.load({
           h("div", { style: { flex: 1, whiteSpace: "pre-wrap", wordBreak: "break-word" } },
             h("div", null, banner.text),
             tab !== "git" && banner.is409 && h("div", { style: { marginTop: 8, display: "flex", gap: 8, flexWrap: "wrap" } },
-              h("button", { className: "rc-btn rc-btn-sm", onClick: () => { setWsDir(""); setWsInspect(null); setInspectedDir(""); doStartBuild({ cleanMode: true }); } }, h(Icon, { name: "shield", size: 12 }), "改用干净 worktree 模式打包远程代码"),
-              h("button", { className: "rc-btn rc-btn-sm", onClick: doInspect }, "重新检查工作区")
+              h("button", { className: "rc-btn rc-btn-sm", onClick: () => { setWsDir(""); setWsInspect(null); setInspectedDir(""); doStartBuild({ cleanMode: true }); } }, h(Icon, { name: "shield", size: 12 }), tRc("改用干净 worktree 模式打包远程代码")),
+              h("button", { className: "rc-btn rc-btn-sm", onClick: doInspect }, tRc("重新检查工作区"))
             )
           ),
           h("button", { className: "rc-btn rc-btn-sm", style: { padding: "2px 6px", background: "transparent", border: "none" }, onClick: () => setBanner(null) }, h(Icon, { name: "x", size: 14 }))
@@ -2056,11 +2072,11 @@ window.__ModuleLoader__.load({
             tab === "build" && h("div", null,
               h("div", { className: "rc-stats" },
                 [
-                  { icon: "server", tone: "ok", label: "本地打包引擎", value: serviceOk ? "运行中" : "连接中…", hint: "内部端口 " + uiPort + " · 本机服务" },
-                  { icon: "branch", tone: "brand", label: "默认打包分支", value: defaultBranch || "-", hint: effective && effective.defaultBranch ? "当前生效：" + effective.defaultBranch : "可在下方切换并保存" },
-                  { icon: "folder", tone: wsDirtyCount ? "warn" : "brand", label: "当前工作区", value: !wsDir.trim() ? "干净 worktree 模式" : (wsFresh ? (wsDirtyCount ? wsDirtyCount + " 个项目有未提交改动" : "工作区干净") : "待检查"), hint: wsDir.trim() || "留空时使用远端干净隔离 worktree 打包" },
-                  { icon: "clock", tone: latestSuccessTask ? "ok" : "brand", label: "最近成功构建", value: latestSuccessTask ? "#" + latestSuccessTask.task_id.slice(0, 8) : "暂无成功记录", hint: latestSuccessHint, onClick: latestSuccessTask ? () => { logOffsetRef.current = 0; setSelectedId(latestSuccessTask.task_id); switchTab("tasks"); } : null },
-                ].map((s, i) => h("div", { key: "stat-" + i, className: "rc-stat" + (s.onClick ? " rc-stat-click" : ""), onClick: s.onClick || undefined, title: s.onClick ? "打开该构建的任务详情与日志" : s.hint },
+                  { icon: "server", tone: "ok", label: tRc("本地打包引擎"), value: serviceOk ? tRc("运行中") : tRc("连接中…"), hint: tRc("内部端口 ") + uiPort + tRc(" · 本机服务") },
+                  { icon: "branch", tone: "brand", label: tRc("默认打包分支"), value: defaultBranch || "-", hint: effective && effective.defaultBranch ? tRc("当前生效：") + effective.defaultBranch : tRc("可在下方切换并保存") },
+                  { icon: "folder", tone: wsDirtyCount ? "warn" : "brand", label: tRc("当前工作区"), value: !wsDir.trim() ? tRc("干净 worktree 模式") : (wsFresh ? (wsDirtyCount ? wsDirtyCount + tRc(" 个项目有未提交改动") : tRc("工作区干净")) : tRc("待检查")), hint: wsDir.trim() || tRc("留空时使用远端干净隔离 worktree 打包") },
+                  { icon: "clock", tone: latestSuccessTask ? "ok" : "brand", label: tRc("最近成功构建"), value: latestSuccessTask ? "#" + latestSuccessTask.task_id.slice(0, 8) : tRc("暂无成功记录"), hint: latestSuccessHint, onClick: latestSuccessTask ? () => { logOffsetRef.current = 0; setSelectedId(latestSuccessTask.task_id); switchTab("tasks"); } : null },
+                ].map((s, i) => h("div", { key: "stat-" + i, className: "rc-stat" + (s.onClick ? " rc-stat-click" : ""), onClick: s.onClick || undefined, title: s.onClick ? tRc("打开该构建的任务详情与日志") : s.hint },
                   h("div", { className: "rc-stat-icon rc-stat-tone-" + s.tone }, h(Icon, { name: s.icon, size: 18 })),
                   h("div", { className: "rc-stat-body" },
                     h("div", { className: "rc-stat-label" }, s.label),
@@ -2071,49 +2087,49 @@ window.__ModuleLoader__.load({
               ),
               h("div", { className: "rc-card" },
                 h("div", { className: "rc-card-head" },
-                  h("div", { className: "rc-card-title" }, h("span", { className: "rc-step" }, "1"), "工作区与默认打包分支"),
-                  h("span", { style: { fontSize: 11.5, color: "var(--dsw-alias-label-secondary)" } }, "分支列表实时来自远程仓库，可直接下拉选择或搜索")
+                  h("div", { className: "rc-card-title" }, h("span", { className: "rc-step" }, "1"), tRc("工作区与默认打包分支")),
+                  h("span", { style: { fontSize: 11.5, color: "var(--dsw-alias-label-secondary)" } }, tRc("分支列表实时来自远程仓库，可直接下拉选择或搜索"))
                 ),
                 h("div", { className: "rc-grid2" },
                   h("div", { style: { background: "color-mix(in srgb, var(--dsw-alias-brand-primary) 6%, var(--dsw-alias-bg-layer-2))", borderRadius: 11, padding: "12px 14px", border: "1px solid var(--dsw-alias-border-l2)" } },
                     h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 } },
-                      h("label", { className: "rc-label", style: { marginBottom: 0, display: "flex", alignItems: "center", gap: 6 } }, h(Icon, { name: "star", size: 13 }), "默认打包分支（保存后全局生效）"),
-                      h("span", { style: { fontSize: 11, color: "var(--dsw-alias-label-tertiary)" } }, "生效：" + ((effective && effective.defaultBranch) || defaultBranch || "-"))
+                      h("label", { className: "rc-label", style: { marginBottom: 0, display: "flex", alignItems: "center", gap: 6 } }, h(Icon, { name: "star", size: 13 }), tRc("默认打包分支（保存后全局生效）")),
+                      h("span", { style: { fontSize: 11, color: "var(--dsw-alias-label-tertiary)" } }, tRc("生效：") + ((effective && effective.defaultBranch) || defaultBranch || "-"))
                     ),
                     h("div", { style: { display: "flex", gap: 8 } },
                       h("div", { style: { flex: 1, minWidth: 0 } },
-                        h(BranchPicker, { value: defaultBranch, onChange: v => setDefaultBranch(v), branches: branches.backend || [], placeholder: "选择或输入默认分支", onRefresh: () => loadBranches(wsDir), loading: branchesLoading })
+                        h(BranchPicker, { value: defaultBranch, onChange: v => setDefaultBranch(v), branches: branches.backend || [], placeholder: tRc("选择或输入默认分支"), onRefresh: () => loadBranches(wsDir), loading: branchesLoading })
                       ),
-                      h("button", { className: "rc-btn-primary", style: { padding: "8px 14px" }, disabled: busyAction !== "" || !defaultBranch, onClick: () => saveDefaultBranch() }, busyAction === "saveDefault" ? "保存中…" : "设为默认分支")
+                      h("button", { className: "rc-btn-primary", style: { padding: "8px 14px" }, disabled: busyAction !== "" || !defaultBranch, onClick: () => saveDefaultBranch() }, busyAction === "saveDefault" ? tRc("保存中…") : tRc("设为默认分支"))
                     ),
-                    h("div", { style: { fontSize: 11.5, color: "var(--dsw-alias-label-secondary)", marginTop: 8 } }, "保存后立即写入用户配置，作为对话工具与面板默认分支。")
+                    h("div", { style: { fontSize: 11.5, color: "var(--dsw-alias-label-secondary)", marginTop: 8 } }, tRc("保存后立即写入用户配置，作为对话工具与面板默认分支。"))
                   ),
                   h("div", { style: { background: "var(--dsw-alias-bg-layer-2)", borderRadius: 11, padding: "12px 14px", border: "1px solid var(--dsw-alias-border-l2)" } },
-                    h("label", { className: "rc-label", style: { display: "flex", alignItems: "center", gap: 6 } }, h(Icon, { name: "folder", size: 13 }), "工作区目录（可选）"),
+                    h("label", { className: "rc-label", style: { display: "flex", alignItems: "center", gap: 6 } }, h(Icon, { name: "folder", size: 13 }), tRc("工作区目录（可选）")),
                     h("div", { style: { display: "flex", gap: 8 } },
-                      h("input", { className: "rc-input", style: { flex: 1 }, value: wsDir, placeholder: "留空 = 干净隔离 worktree 打包远端代码", onChange: e => { setWsDir(e.target.value); setWsInspect(null); } }),
-                      h("button", { className: "rc-btn", disabled: busyAction === "inspect", onClick: doInspect }, busyAction === "inspect" ? "…" : "检查"),
-                      wsDir && h("button", { className: "rc-btn", title: "清空路径，使用干净 worktree 打包远端已提交代码", onClick: () => { setWsDir(""); setWsInspect(null); setInspectedDir(""); } }, "干净模式")
+                      h("input", { className: "rc-input", style: { flex: 1 }, value: wsDir, placeholder: tRc("留空 = 干净隔离 worktree 打包远端代码"), onChange: e => { setWsDir(e.target.value); setWsInspect(null); } }),
+                      h("button", { className: "rc-btn", disabled: busyAction === "inspect", onClick: doInspect }, busyAction === "inspect" ? "…" : tRc("检查")),
+                      wsDir && h("button", { className: "rc-btn", title: tRc("清空路径，使用干净 worktree 打包远端已提交代码"), onClick: () => { setWsDir(""); setWsInspect(null); setInspectedDir(""); } }, tRc("干净模式"))
                     )
                   )
                 ),
 
                 wsDir.trim() && wsInspect && wsInspect.error && h("div", { className: "rc-banner rc-banner-err", style: { marginTop: 12, marginBottom: 0 } },
-                  h("span", null, "工作区检查报错：" + wsInspect.error)
+                  h("span", null, tRc("工作区检查报错：") + wsInspect.error)
                 ),
                 wsDir.trim() && wsInspect && !wsInspect.error && !wsFresh && h("div", { className: "rc-banner rc-banner-warn", style: { marginTop: 12, marginBottom: 0 } },
-                  h("span", { className: "rc-banner-warn-inner" }, "工作区路径已修改，点击右侧「检查」查看最新分支与未提交改动状态。")
+                  h("span", { className: "rc-banner-warn-inner" }, tRc("工作区路径已修改，点击右侧「检查」查看最新分支与未提交改动状态。"))
                 ),
                 wsFresh && wsInspect && h("div", { style: { display: "flex", gap: 10, flexWrap: "wrap", marginTop: 12 } },
-                  [["backend", "后端"], ["frontend", "前端"]].map(([k, label]) => {
+                  [["backend", tRc("后端")], ["frontend", tRc("前端")]].map(([k, label]) => {
                     const info = wsInspect[k];
-                    if (!info || !info.exists) return h("span", { key: k, className: "rc-pill", style: { background: T.mutedBg, color: T.dim } }, label + "目录未找到");
+                    if (!info || !info.exists) return h("span", { key: k, className: "rc-pill", style: { background: T.mutedBg, color: T.dim } }, label + tRc("目录未找到"));
                     return h("div", { key: k, style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 12px", borderRadius: 9, background: "var(--dsw-alias-bg-layer-2)", border: "1px solid var(--dsw-alias-border-l2)", fontSize: 12, flexWrap: "wrap" } },
                       h(Icon, { name: "branch", size: 13 }),
                       h("span", { style: { fontWeight: 600, color: "var(--dsw-alias-label-primary)" } }, label + "：" + info.branch),
                       h("span", { style: { fontFamily: "monospace", color: "var(--dsw-alias-label-tertiary)", fontSize: 11 } }, String(info.head || "").slice(0, 7)),
-                      h("span", { className: "rc-pill", style: info.dirty ? { background: T.warnBg, color: T.warn } : { background: T.okBg, color: T.ok }, padding: "1px 8px" }, info.dirty ? "有未提交改动" : "工作区干净"),
-                      k === "frontend" && h("span", { style: { fontSize: 11, color: info.has_node_modules ? T.ok : T.warn } }, info.has_node_modules ? "依赖已装" : "需装依赖")
+                      h("span", { className: "rc-pill", style: info.dirty ? { background: T.warnBg, color: T.warn } : { background: T.okBg, color: T.ok }, padding: "1px 8px" }, info.dirty ? tRc("有未提交改动") : tRc("工作区干净")),
+                      k === "frontend" && h("span", { style: { fontSize: 11, color: info.has_node_modules ? T.ok : T.warn } }, info.has_node_modules ? tRc("依赖已装") : tRc("需装依赖"))
                     );
                   })
                 ),
@@ -2124,14 +2140,14 @@ window.__ModuleLoader__.load({
 
               h("div", { className: "rc-card" },
                 h("div", { className: "rc-card-head" },
-                  h("div", { className: "rc-card-title" }, h("span", { className: "rc-step" }, "2"), "选择打包环境与构建内容"),
+                  h("div", { className: "rc-card-title" }, h("span", { className: "rc-step" }, "2"), tRc("选择打包环境与构建内容")),
                   h("div", { className: "rc-seg" },
-                    [["test", "test · 测试打包"], ["prod", "prod · 生产打包"]].map(([v, label]) =>
+                    [["test", tRc("test · 测试打包")], ["prod", tRc("prod · 生产打包")]].map(([v, label]) =>
                       h("button", { key: v, className: "rc-seg-btn" + (env === v ? " rc-seg-active" : ""), onClick: () => setEnv(v) }, h(Icon, { name: "shield", size: 13 }), label)
                     )
                   )
                 ),
-                env === "prod" && h("div", { className: "rc-banner rc-banner-warn", style: { marginBottom: 14 } }, h(Icon, { name: "alert", size: 15 }), h("span", { className: "rc-banner-warn-inner" }, "生产打包仅允许生产分支（" + (policy.productionBranch || "main-dev") + "），归档与独立分支会被策略拒绝。")),
+                env === "prod" && h("div", { className: "rc-banner rc-banner-warn", style: { marginBottom: 14 } }, h(Icon, { name: "alert", size: 15 }), h("span", { className: "rc-banner-warn-inner" }, tRc("生产打包仅允许生产分支（") + (policy.productionBranch || "main-dev") + tRc("），归档与独立分支会被策略拒绝。"))),
 
                 h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: 14 } },
 
@@ -2140,7 +2156,7 @@ window.__ModuleLoader__.load({
                     h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 12, flexWrap: "wrap" } },
                       h("div", { style: { display: "flex", alignItems: "center", gap: 8, fontWeight: 650, fontSize: 13.5 } },
                         h("span", { className: "rc-icon-box" }, h(Icon, { name: "server", size: 15 })),
-                        "后端打包",
+                        tRc("后端打包"),
                       ),
                       h("button", {
                         type: "button",
@@ -2150,20 +2166,20 @@ window.__ModuleLoader__.load({
                           : { background: "var(--dsw-alias-bg-base)", color: "var(--dsw-alias-label-secondary)", borderColor: "var(--dsw-alias-border-l2)" },
                         onClick: () => setBEnabled(!bEnabled),
                       },
-                        h(Icon, { name: bEnabled ? "check" : "x", size: 13 }), bEnabled ? "打包后端" : "不打包后端"
+                        h(Icon, { name: bEnabled ? "check" : "x", size: 13 }), bEnabled ? tRc("打包后端") : tRc("不打包后端")
                       )
                     ),
                     h("div", { style: { marginBottom: 12 } },
-                      h("label", { className: "rc-label" }, "后端打包分支（直接选择或搜索）"),
-                      h(BranchPicker, { value: bBranch, onChange: v => { setBBranch(v); setBEnabled(true); }, branches: branches.backend || [], placeholder: defaultBranch || "选择后端分支", onRefresh: () => loadBranches(wsDir), loading: branchesLoading })
+                      h("label", { className: "rc-label" }, tRc("后端打包分支（直接选择或搜索）")),
+                      h(BranchPicker, { value: bBranch, onChange: v => { setBBranch(v); setBEnabled(true); }, branches: branches.backend || [], placeholder: defaultBranch || tRc("选择后端分支"), onRefresh: () => loadBranches(wsDir), loading: branchesLoading })
                     ),
                     bEnabled
                       ? h("div", null,
                           h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8, flexWrap: "wrap", gap: 6 } },
-                            h("span", { className: "rc-label", style: { marginBottom: 0 } }, mods.length ? "已选 " + mods.length + " 个模块" : "不勾 = 全部模块"),
+                            h("span", { className: "rc-label", style: { marginBottom: 0 } }, mods.length ? tRc("已选 ") + mods.length + tRc(" 个模块") : tRc("不勾 = 全部模块")),
                             h("div", { style: { display: "flex", gap: 6 } },
-                              h("button", { className: "rc-btn rc-btn-sm", onClick: () => setMods([]) }, "全部模块"),
-                              h("button", { className: "rc-btn rc-btn-sm", onClick: () => setMods(modulesMeta.map(m => m.id)) }, "全选")
+                              h("button", { className: "rc-btn rc-btn-sm", onClick: () => setMods([]) }, tRc("全部模块")),
+                              h("button", { className: "rc-btn rc-btn-sm", onClick: () => setMods(modulesMeta.map(m => m.id)) }, tRc("全选"))
                             )
                           ),
                           h("div", { style: { display: "flex", flexWrap: "wrap", gap: 7 } },
@@ -2176,7 +2192,7 @@ window.__ModuleLoader__.load({
                             })
                           )
                         )
-                      : h("div", { style: { padding: "10px 12px", borderRadius: 9, background: "var(--dsw-alias-bg-base)", fontSize: 12, color: "var(--dsw-alias-label-secondary)", border: "1px dashed var(--dsw-alias-border-l2)" } }, "本次跳过后端打包。选好分支或点击右上角「打包后端」即可加入。")
+                      : h("div", { style: { padding: "10px 12px", borderRadius: 9, background: "var(--dsw-alias-bg-base)", fontSize: 12, color: "var(--dsw-alias-label-secondary)", border: "1px dashed var(--dsw-alias-border-l2)" } }, tRc("本次跳过后端打包。选好分支或点击右上角「打包后端」即可加入。"))
                   ),
 
                   // Frontend card: branch picker ALWAYS visible & editable (same as backend)
@@ -2184,7 +2200,7 @@ window.__ModuleLoader__.load({
                     h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 12, flexWrap: "wrap" } },
                       h("div", { style: { display: "flex", alignItems: "center", gap: 8, fontWeight: 650, fontSize: 13.5 } },
                         h("span", { className: "rc-icon-box" }, h(Icon, { name: "layers", size: 15 })),
-                        "前端打包",
+                        tRc("前端打包"),
                       ),
                       h("button", {
                         type: "button",
@@ -2194,35 +2210,35 @@ window.__ModuleLoader__.load({
                           : { background: "var(--dsw-alias-bg-base)", color: "var(--dsw-alias-label-secondary)", borderColor: "var(--dsw-alias-border-l2)" },
                         onClick: () => setFEnabled(!fEnabled),
                       },
-                        h(Icon, { name: fEnabled ? "check" : "x", size: 13 }), fEnabled ? "打包前端" : "启用前端打包"
+                        h(Icon, { name: fEnabled ? "check" : "x", size: 13 }), fEnabled ? tRc("打包前端") : tRc("启用前端打包")
                       )
                     ),
                     h("div", { style: { marginBottom: 12 } },
-                      h("label", { className: "rc-label" }, "前端打包分支（选择分支会自动启用前端打包）"),
-                      h(BranchPicker, { value: fBranch, onChange: v => { setFBranch(v); setFEnabled(true); }, branches: branches.frontend || [], placeholder: defaultBranch || "选择前端分支", onRefresh: () => loadBranches(wsDir), loading: branchesLoading })
+                      h("label", { className: "rc-label" }, tRc("前端打包分支（选择分支会自动启用前端打包）")),
+                      h(BranchPicker, { value: fBranch, onChange: v => { setFBranch(v); setFEnabled(true); }, branches: branches.frontend || [], placeholder: defaultBranch || tRc("选择前端分支"), onRefresh: () => loadBranches(wsDir), loading: branchesLoading })
                     ),
                     fEnabled
-                      ? h("div", { style: { padding: "9px 12px", borderRadius: 9, background: T.brandBg, color: T.brand, fontSize: 12, lineHeight: 1.5 } }, "✓ 已加入本次构建 · Windows 自动用 build:win，macOS/Linux 自动用 build（按 OS 自动匹配脚本）")
-                      : h("div", { style: { padding: "10px 12px", borderRadius: 9, background: "var(--dsw-alias-bg-base)", fontSize: 12, color: "var(--dsw-alias-label-secondary)", border: "1px dashed var(--dsw-alias-border-l2)" } }, "本次暂不打包前端（前端代码未改动时可跳过）。选上面分支或点「启用前端打包」即加入。")
+                      ? h("div", { style: { padding: "9px 12px", borderRadius: 9, background: T.brandBg, color: T.brand, fontSize: 12, lineHeight: 1.5 } }, tRc("✓ 已加入本次构建 · Windows 自动用 build:win，macOS/Linux 自动用 build（按 OS 自动匹配脚本）"))
+                      : h("div", { style: { padding: "10px 12px", borderRadius: 9, background: "var(--dsw-alias-bg-base)", fontSize: 12, color: "var(--dsw-alias-label-secondary)", border: "1px dashed var(--dsw-alias-border-l2)" } }, tRc("本次暂不打包前端（前端代码未改动时可跳过）。选上面分支或点「启用前端打包」即加入。"))
                   )
                 )
               ),
 
               h("div", { style: { display: "flex", alignItems: "center", gap: 12, marginBottom: 16, flexWrap: "wrap" } },
-                h("button", { className: "rc-btn-primary", disabled: busyAction !== "", onClick: () => doStartBuild() }, h(Icon, { name: "rocket", size: 16 }), busyAction === "build" ? "启动中… (" + elapsedSec + "s)" : "开始打包"),
-                h("button", { className: "rc-btn", style: { padding: "10px 16px" }, disabled: busyAction !== "", onClick: doPreview }, h(Icon, { name: "terminal", size: 15 }), busyAction === "preview" ? "预演中… (" + elapsedSec + "s)" : "预览打包命令"),
-                h("span", { style: { fontSize: 12, color: "var(--dsw-alias-label-secondary)" } }, wsDir.trim() ? "当前模式：本地工作区打包（请留意未提交改动提示）" : "当前模式：干净 worktree 打包远程已提交代码")
+                h("button", { className: "rc-btn-primary", disabled: busyAction !== "", onClick: () => doStartBuild() }, h(Icon, { name: "rocket", size: 16 }), busyAction === "build" ? tRc("启动中… (") + elapsedSec + "s)" : tRc("开始打包")),
+                h("button", { className: "rc-btn", style: { padding: "10px 16px" }, disabled: busyAction !== "", onClick: doPreview }, h(Icon, { name: "terminal", size: 15 }), busyAction === "preview" ? tRc("预演中… (") + elapsedSec + "s)" : tRc("预览打包命令")),
+                h("span", { style: { fontSize: 12, color: "var(--dsw-alias-label-secondary)" } }, wsDir.trim() ? tRc("当前模式：本地工作区打包（请留意未提交改动提示）") : tRc("当前模式：干净 worktree 打包远程已提交代码"))
               ),
 
               preview && h("div", { className: "rc-card" },
                 h("div", { className: "rc-card-head" },
-                  h("div", { className: "rc-card-title" }, h("span", { className: "rc-icon-box" }, h(Icon, { name: "terminal", size: 14 })), "打包命令预演（不执行构建）"),
-                  h("button", { className: "rc-btn rc-btn-sm", onClick: async () => { const ok = await copyText(preview.command_text || ""); setBanner(ok ? { type: "ok", text: "已复制预演命令" } : { type: "warn", text: "复制失败，请手动选中复制" }); } }, h(Icon, { name: "copy", size: 12 }), "复制命令")
+                  h("div", { className: "rc-card-title" }, h("span", { className: "rc-icon-box" }, h(Icon, { name: "terminal", size: 14 })), tRc("打包命令预演（不执行构建）")),
+                  h("button", { className: "rc-btn rc-btn-sm", onClick: async () => { const ok = await copyText(preview.command_text || ""); setBanner(ok ? { type: "ok", text: tRc("已复制预演命令") } : { type: "warn", text: tRc("复制失败，请手动选中复制") }); } }, h(Icon, { name: "copy", size: 12 }), tRc("复制命令"))
                 ),
                 h("div", { className: "rc-term-body rc-scroll", style: { height: "auto", maxHeight: 240 } }, preview.command_text || JSON.stringify(preview, null, 2)),
                 preview.plan && h("div", { style: { marginTop: 10, fontSize: 12, color: "var(--dsw-alias-label-secondary)", display: "flex", gap: 12, flexWrap: "wrap" } },
-                  preview.plan.backend && h("span", { className: "rc-pill", style: { background: T.brandBg, color: T.brand } }, "后端 " + preview.plan.backend.branch + " @ " + preview.plan.backend.short_sha),
-                  preview.plan.frontend && h("span", { className: "rc-pill", style: { background: T.brandBg, color: T.brand } }, "前端 " + preview.plan.frontend.branch + " @ " + preview.plan.frontend.short_sha)
+                  preview.plan.backend && h("span", { className: "rc-pill", style: { background: T.brandBg, color: T.brand } }, tRc("后端 ") + preview.plan.backend.branch + " @ " + preview.plan.backend.short_sha),
+                  preview.plan.frontend && h("span", { className: "rc-pill", style: { background: T.brandBg, color: T.brand } }, tRc("前端 ") + preview.plan.frontend.branch + " @ " + preview.plan.frontend.short_sha)
                 )
               )
             ),
@@ -2230,10 +2246,10 @@ window.__ModuleLoader__.load({
             tab === "tasks" && h("div", { className: "rc-tasks-grid" },
               h("div", { className: "rc-card", style: { marginBottom: 0 } },
                 h("div", { className: "rc-card-head" },
-                  h("div", { className: "rc-card-title" }, h("span", { className: "rc-icon-box" }, h(Icon, { name: "clock", size: 14 })), "构建历史"),
-                  h("button", { className: "rc-btn rc-btn-sm", onClick: refreshTasks }, "刷新")
+                  h("div", { className: "rc-card-title" }, h("span", { className: "rc-icon-box" }, h(Icon, { name: "clock", size: 14 })), tRc("构建历史")),
+                  h("button", { className: "rc-btn rc-btn-sm", onClick: refreshTasks }, tRc("刷新"))
                 ),
-                tasks.length === 0 ? h("div", { style: { padding: "24px 6px", textAlign: "center", color: "var(--dsw-alias-label-tertiary)", fontSize: 12 } }, "暂无构建记录，去「打包工作台」发起一次吧") :
+                tasks.length === 0 ? h("div", { style: { padding: "24px 6px", textAlign: "center", color: "var(--dsw-alias-label-tertiary)", fontSize: 12 } }, tRc("暂无构建记录，去「打包工作台」发起一次吧")) :
                   h("div", { className: "rc-scroll rc-task-history-scroll" },
                     tasks.map(t => {
                       const sm = statusMeta(t.status);
@@ -2242,16 +2258,16 @@ window.__ModuleLoader__.load({
                         h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 5, marginBottom: 5 } },
                           h("div", { style: { display: "flex", alignItems: "center", gap: 5, minWidth: 0 } },
                             h("span", { style: { fontWeight: 600, fontSize: 12.5 } }, (ps.environment || "test").toUpperCase() + " · " + t.task_id.slice(0, 8)),
-                            t.is_latest_success && h("span", { className: "rc-pill", title: t.delete_block_reason || "最近一次成功构建默认保留，不可删除", style: { background: "var(--dsw-alias-bg-base)", color: "var(--dsw-alias-label-secondary)", border: "1px solid var(--dsw-alias-border-l2)", padding: "1px 7px", fontSize: 10.5 } }, "最近成功 · 保留"),
-                            !t.is_latest_success && !t.can_delete && ["queued", "running", "cancel_requested"].includes(t.status) && h("span", { className: "rc-pill", title: t.delete_block_reason || "构建仍在进行中，必须保留，不能删除", style: { background: "var(--dsw-alias-bg-base)", color: "var(--dsw-alias-label-secondary)", border: "1px solid var(--dsw-alias-border-l2)", padding: "1px 7px", fontSize: 10.5 } }, "进行中 · 保留")
+                            t.is_latest_success && h("span", { className: "rc-pill", title: t.delete_block_reason || tRc("最近一次成功构建默认保留，不可删除"), style: { background: "var(--dsw-alias-bg-base)", color: "var(--dsw-alias-label-secondary)", border: "1px solid var(--dsw-alias-border-l2)", padding: "1px 7px", fontSize: 10.5 } }, tRc("最近成功 · 保留")),
+                            !t.is_latest_success && !t.can_delete && ["queued", "running", "cancel_requested"].includes(t.status) && h("span", { className: "rc-pill", title: t.delete_block_reason || tRc("构建仍在进行中，必须保留，不能删除"), style: { background: "var(--dsw-alias-bg-base)", color: "var(--dsw-alias-label-secondary)", border: "1px solid var(--dsw-alias-border-l2)", padding: "1px 7px", fontSize: 10.5 } }, tRc("进行中 · 保留"))
                           ),
                           h("div", { style: { display: "flex", alignItems: "center", gap: 5, flexShrink: 0 } },
                             h("span", { className: "rc-pill", style: { background: sm.bg, color: sm.color, padding: "1px 8px", boxShadow: sm.glow || "none" } }, h("span", { className: "rc-dot" + (sm.pulse ? " rc-dot-pulse" : ""), style: { background: sm.dot } }), sm.text),
-                            t.can_delete && h("button", { type: "button", className: "rc-btn rc-btn-danger rc-btn-sm", style: { padding: "2px 5px", fontSize: 10.5 }, disabled: busyAction === "delete", title: "删除此历史构建记录及其产物目录（不可恢复）", "aria-label": "删除历史构建 " + t.task_id.slice(0, 8), onClick: async e => { e.stopPropagation(); await doDeleteTask(t); } }, h(Icon, { name: "trash", size: 11 }))
+                            t.can_delete && h("button", { type: "button", className: "rc-btn rc-btn-danger rc-btn-sm", style: { padding: "2px 5px", fontSize: 10.5 }, disabled: busyAction === "delete", title: tRc("删除此历史构建记录及其产物目录（不可恢复）"), "aria-label": tRc("删除历史构建 ") + t.task_id.slice(0, 8), onClick: async e => { e.stopPropagation(); await doDeleteTask(t); } }, h(Icon, { name: "trash", size: 11 }))
                           )
                         ),
                         h("div", { style: { fontSize: 11.5, color: "var(--dsw-alias-label-secondary)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } },
-                          [ps.backend ? "后端(" + (ps.backend.modules || []).join(",") + ")" : null, ps.frontend ? "前端" : null].filter(Boolean).join(" + ") || "-"),
+                          [ps.backend ? tRc("后端(") + (ps.backend.modules || []).join(",") + ")" : null, ps.frontend ? tRc("前端") : null].filter(Boolean).join(" + ") || "-"),
                         h("div", { style: { fontSize: 11, color: "var(--dsw-alias-label-tertiary)", marginTop: 3 } }, String(t.started_at || t.created_at || "").replace("T", " ").slice(5, 19))
                       );
                     })
@@ -2262,26 +2278,26 @@ window.__ModuleLoader__.load({
                 h("div", { className: "rc-card-head" },
                   h("div", { className: "rc-card-title" },
                     h("span", { className: "rc-icon-box" }, h(Icon, { name: "terminal", size: 14 })),
-                    "构建详情与实时日志",
+                    tRc("构建详情与实时日志"),
                     detail && h("span", { className: "rc-pill", style: { background: statusMeta(detail.status).bg, color: statusMeta(detail.status).color, boxShadow: statusMeta(detail.status).glow || "none" } }, statusMeta(detail.status).text),
-                    detail && detail.is_latest_success && h("span", { className: "rc-pill", title: detail.delete_block_reason || "最近一次成功构建默认保留，不可删除", style: { background: "var(--dsw-alias-bg-base)", color: "var(--dsw-alias-label-secondary)", border: "1px solid var(--dsw-alias-border-l2)", padding: "1px 8px" } }, "最近成功 · 默认保留"),
-                    detail && !detail.is_latest_success && !detail.can_delete && isActiveDetail && h("span", { className: "rc-pill", title: detail.delete_block_reason || "构建仍在进行中，必须保留，不能删除", style: { background: "var(--dsw-alias-bg-base)", color: "var(--dsw-alias-label-secondary)", border: "1px solid var(--dsw-alias-border-l2)", padding: "1px 8px" } }, "进行中 · 保留")
+                    detail && detail.is_latest_success && h("span", { className: "rc-pill", title: detail.delete_block_reason || tRc("最近一次成功构建默认保留，不可删除"), style: { background: "var(--dsw-alias-bg-base)", color: "var(--dsw-alias-label-secondary)", border: "1px solid var(--dsw-alias-border-l2)", padding: "1px 8px" } }, tRc("最近成功 · 默认保留")),
+                    detail && !detail.is_latest_success && !detail.can_delete && isActiveDetail && h("span", { className: "rc-pill", title: detail.delete_block_reason || tRc("构建仍在进行中，必须保留，不能删除"), style: { background: "var(--dsw-alias-bg-base)", color: "var(--dsw-alias-label-secondary)", border: "1px solid var(--dsw-alias-border-l2)", padding: "1px 8px" } }, tRc("进行中 · 保留"))
                   ),
                   selectedId && h("div", { style: { display: "flex", gap: 7, flexWrap: "wrap" } },
-                    h("button", { className: "rc-btn rc-btn-sm", onClick: async () => { const lg = await runTool("rc_logs", { task_id: selectedId, tail_bytes: 65536 }); setLogText(lg.content || ""); logOffsetRef.current = lg.offset || 0; autoScrollRef.current = true; if (logBoxRef.current) logBoxRef.current.scrollTop = logBoxRef.current.scrollHeight; } }, "拉到底部"),
-                    backendBase && h("a", { className: "rc-btn rc-btn-sm", href: backendBase + "/api/builds/" + encodeURIComponent(selectedId) + "/log/download", style: { textDecoration: "none" }, title: "在浏览器中下载该任务的完整构建日志" }, h(Icon, { name: "download", size: 12 }), "下载日志"),
-                    h("button", { className: "rc-btn rc-btn-sm", disabled: busyAction === "open", onClick: () => doOpen("folder") }, h(Icon, { name: "folder", size: 12 }), "产物目录"),
-                    h("button", { className: "rc-btn rc-btn-sm", disabled: busyAction === "open", onClick: () => doOpen("bundle") }, h(Icon, { name: "package", size: 12 }), "物料包"),
-                    detail && detail.can_delete && h("button", { className: "rc-btn rc-btn-danger rc-btn-sm", disabled: busyAction === "delete", title: "删除此历史构建记录及其产物目录（不可恢复）", onClick: () => doDeleteTask(detail) }, h(Icon, { name: "trash", size: 11 }), busyAction === "delete" ? "删除中…" : "删除历史构建"),
-                    isActiveDetail && h("button", { className: "rc-btn rc-btn-danger rc-btn-sm", onClick: doCancel }, h(Icon, { name: "stop", size: 11 }), "取消构建")
+                    h("button", { className: "rc-btn rc-btn-sm", onClick: async () => { const lg = await runTool("rc_logs", { task_id: selectedId, tail_bytes: 65536 }); setLogText(lg.content || ""); logOffsetRef.current = lg.offset || 0; autoScrollRef.current = true; if (logBoxRef.current) logBoxRef.current.scrollTop = logBoxRef.current.scrollHeight; } }, tRc("拉到底部")),
+                    backendBase && h("a", { className: "rc-btn rc-btn-sm", href: backendBase + "/api/builds/" + encodeURIComponent(selectedId) + "/log/download", style: { textDecoration: "none" }, title: tRc("在浏览器中下载该任务的完整构建日志") }, h(Icon, { name: "download", size: 12 }), tRc("下载日志")),
+                    h("button", { className: "rc-btn rc-btn-sm", disabled: busyAction === "open", onClick: () => doOpen("folder") }, h(Icon, { name: "folder", size: 12 }), tRc("产物目录")),
+                    h("button", { className: "rc-btn rc-btn-sm", disabled: busyAction === "open", onClick: () => doOpen("bundle") }, h(Icon, { name: "package", size: 12 }), tRc("物料包")),
+                    detail && detail.can_delete && h("button", { className: "rc-btn rc-btn-danger rc-btn-sm", disabled: busyAction === "delete", title: tRc("删除此历史构建记录及其产物目录（不可恢复）"), onClick: () => doDeleteTask(detail) }, h(Icon, { name: "trash", size: 11 }), busyAction === "delete" ? tRc("删除中…") : tRc("删除历史构建")),
+                    isActiveDetail && h("button", { className: "rc-btn rc-btn-danger rc-btn-sm", onClick: doCancel }, h(Icon, { name: "stop", size: 11 }), tRc("取消构建"))
                   )
                 ),
                 isActiveDetail && h("div", { className: "rc-progress", style: { marginBottom: 12 } }, h("div", { className: "rc-progress-bar" })),
-                detail && detail.error && h("div", { className: "rc-banner rc-banner-err" }, h("span", null, "失败原因：" + detail.error)),
+                detail && detail.error && h("div", { className: "rc-banner rc-banner-err" }, h("span", null, tRc("失败原因：") + detail.error)),
                 logErr && h("div", { style: { fontSize: 11.5, color: T.warn, marginBottom: 6 } }, logErr),
-                selectedId ? h("div", { className: "rc-term-body rc-scroll", ref: logBoxRef, onScroll: e => { const el = e.currentTarget; autoScrollRef.current = (el.scrollHeight - el.scrollTop - el.clientHeight) < 40; } }, logText || "正在加载日志…") : h("div", { style: { padding: 40, textAlign: "center", color: "var(--dsw-alias-label-tertiary)" } }, "请选择左侧任务查看日志与产物"),
+                selectedId ? h("div", { className: "rc-term-body rc-scroll", ref: logBoxRef, onScroll: e => { const el = e.currentTarget; autoScrollRef.current = (el.scrollHeight - el.scrollTop - el.clientHeight) < 40; } }, logText || tRc("正在加载日志…")) : h("div", { style: { padding: 40, textAlign: "center", color: "var(--dsw-alias-label-tertiary)" } }, tRc("请选择左侧任务查看日志与产物")),
                 detail && detail.artifacts && detail.artifacts.length > 0 && h("div", { style: { marginTop: 14 } },
-                  h("div", { className: "rc-label" }, "构建产物（" + detail.artifacts.length + "）"),
+                  h("div", { className: "rc-label" }, tRc("构建产物（") + detail.artifacts.length + "）"),
                   detail.artifacts.map((a, i) => h("div", { key: i, style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "8px 10px", borderRadius: 9, background: "var(--dsw-alias-bg-layer-2)", marginBottom: 6 } },
                     h("div", { style: { display: "flex", alignItems: "center", gap: 10, minWidth: 0 } },
                       h("span", { className: "rc-icon-box", style: { width: 26, height: 26 } }, h(Icon, { name: "package", size: 14 })),
@@ -2291,8 +2307,8 @@ window.__ModuleLoader__.load({
                       )
                     ),
                     h("div", { style: { display: "flex", alignItems: "center", gap: 6, flexShrink: 0 } },
-                      a.id && backendBase && h("a", { className: "rc-btn rc-btn-sm", href: backendBase + "/api/artifacts/" + a.id + "/download", style: { textDecoration: "none" }, title: "在浏览器中下载该物料" }, h(Icon, { name: "download", size: 11 }), "下载"),
-                      h("button", { className: "rc-btn rc-btn-sm", onClick: async () => { const ok = await copyText(a.path); setBanner(ok ? { type: "ok", text: "已复制产物路径：" + a.path } : { type: "warn", text: "复制失败，请手动选中路径复制" }); } }, h(Icon, { name: "copy", size: 11 }), "复制")
+                      a.id && backendBase && h("a", { className: "rc-btn rc-btn-sm", href: backendBase + "/api/artifacts/" + a.id + "/download", style: { textDecoration: "none" }, title: tRc("在浏览器中下载该物料") }, h(Icon, { name: "download", size: 11 }), tRc("下载")),
+                      h("button", { className: "rc-btn rc-btn-sm", onClick: async () => { const ok = await copyText(a.path); setBanner(ok ? { type: "ok", text: tRc("已复制产物路径：") + a.path } : { type: "warn", text: tRc("复制失败，请手动选中路径复制") }); } }, h(Icon, { name: "copy", size: 11 }), tRc("复制"))
                     )
                   ))
                 )
@@ -2316,7 +2332,7 @@ window.__ModuleLoader__.load({
           name: "conversation.view",
           id: "release-center",
           order: 20,
-          label: () => "打包中心",
+          label: () => tRc("打包中心"),
         }, ReleaseCenterView));
       },
     };
