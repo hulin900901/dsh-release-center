@@ -151,7 +151,7 @@ def load_override(settings: AppSettings, workspace_dir: str) -> dict | None:
     return None
 
 
-def save_override(settings: AppSettings, workspace_dir: str, repos: list[dict]) -> dict:
+def save_override(settings: AppSettings, workspace_dir: str, repos: list[dict], default_branch: str | None = None) -> dict:
     ws_raw = (workspace_dir or "").strip()
     if not ws_raw:
         raise AppError(400, "缺少工作区目录，无法保存项目级仓库信息")
@@ -160,6 +160,15 @@ def save_override(settings: AppSettings, workspace_dir: str, repos: list[dict]) 
     p = override_path(settings, ws_raw)
     p.parent.mkdir(parents=True, exist_ok=True)
     payload = {"workspace_dir": str(Path(ws_raw).expanduser().resolve()), "repos": repos, "source": "override"}
+    if default_branch is None:
+        prev = load_override(settings, ws_raw) or {}
+        prev_db = prev.get("default_branch")
+        if isinstance(prev_db, str) and prev_db.strip():
+            payload["default_branch"] = prev_db.strip()
+    else:
+        db = str(default_branch).strip()
+        if db:
+            payload["default_branch"] = db
     p.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return payload
 
@@ -192,6 +201,43 @@ def resolve_repos(settings: AppSettings, workspace_dir: str = "") -> dict:
     if disc["repos"]:
         return {"source": "discovered", "workspace_dir": disc["workspace_dir"], "repos": disc["repos"]}
     return {"source": "config", "workspace_dir": ws_raw, "repos": _global_repos()}
+
+
+def _pick_default_branch(repos: list[dict]) -> str:
+    """Pick the natural default branch of a project from its discovered repos."""
+    for rid in ("backend", "frontend"):
+        for item in repos or []:
+            if item.get("id") == rid:
+                v = item.get("defaultBranch")
+                if isinstance(v, str) and v.strip():
+                    return v.strip()
+    for item in repos or []:
+        v = item.get("defaultBranch")
+        if isinstance(v, str) and v.strip():
+            return v.strip()
+    return ""
+
+
+def resolve_default_branch(settings: AppSettings, workspace_dir: str = "", resolved: dict | None = None, global_default: str = "") -> str:
+    """Resolve the default build branch for a workspace.
+
+    Order: per-project saved override > discovered repo default branch (origin/HEAD)
+    > global configured default. Projects with no discoverable repos fall back to
+    the global default instead of borrowing the global repos' branch.
+    """
+    fallback = (global_default or "").strip() or "main"
+    ws_raw = (workspace_dir or "").strip()
+    if not ws_raw:
+        return fallback
+    ov = load_override(settings, ws_raw)
+    if ov:
+        db = ov.get("default_branch")
+        if isinstance(db, str) and db.strip():
+            return db.strip()
+    data = resolved if isinstance(resolved, dict) else resolve_repos(settings, ws_raw)
+    if data.get("source") == "config":
+        return fallback
+    return _pick_default_branch(data.get("repos") or []) or fallback
 
 
 def repos_as_configs(resolved: dict) -> dict[str, RepoConfig]:

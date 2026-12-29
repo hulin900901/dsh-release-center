@@ -2,7 +2,7 @@
 
 [English](#english) | 简体中文
 
-![License](https://img.shields.io/badge/license-MIT-green) ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-blue) ![DSH](https://img.shields.io/badge/DeepSeek%20Harness-plugin-teal) ![i18n](https://img.shields.io/badge/i18n-%E4%B8%AD%E6%96%87%20%2F%20English-orange) ![Version](https://img.shields.io/badge/version-v1.6.0-purple)
+![License](https://img.shields.io/badge/license-MIT-green) ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-blue) ![DSH](https://img.shields.io/badge/DeepSeek%20Harness-plugin-teal) ![i18n](https://img.shields.io/badge/i18n-%E4%B8%AD%E6%96%87%20%2F%20English-orange) ![Version](https://img.shields.io/badge/version-v1.7.0-purple)
 
 **English below** · 面板支持中英文一键切换（面板右上角 EN / 中文 按钮，选择自动记住）。
 
@@ -49,7 +49,8 @@ flowchart LR
 - **打包工作台**：远程分支实时下拉（带生产基线 / 独立功能 / 归档只读策略标签）、前后端分支独立选择、Maven 模块勾选、test / prod 环境切换、打包命令预演、干净 worktree 模式（不打本地未提交改动）、构建前 SHA 锁定（远端变化自动 409 保护）。
 - **Git 工作台**：三栏布局（分支与标签 / 提交图 / 行级 diff），本地变更的暂存、取消暂存、丢弃与提交；检出、新建、重命名、删除分支；同名分支「更新合并」（临时 worktree 合并，不切当前分支、不碰脏工作区）、合并、变基、优选、回退、抓取、拉取、推送（含 `--force-with-lease`，禁止对基线分支强推）、贮藏与标签管理；分支合并方向保护。
 - **任务与日志**：实时日志流、进度阶段、取消构建、打开产物目录 / 定位物料包、产物与日志浏览器下载、**历史构建删除**（保留最近一次成功构建与进行中任务，失败 / 已取消的已结束任务可删）。
-- **自动跟随当前会话**：面板与对话工具优先读取当前会话的工作目录（DSH `workingDirectory` 服务 / 视图投影），切换会话自动切换到对应项目的仓库检索与打包配置，无需手动指定路径；找不到时明确报错，绝不静默换项目。
+- **自动跟随当前会话**：面板与对话工具优先读取当前会话的工作目录（DSH `workingDirectory` 服务 / 视图投影），切换会话自动切换到对应项目的仓库检索、默认分支与打包配置，无需手动指定路径；找不到时明确报错，绝不静默换项目。
+- **默认打包分支按项目解析**：优先级 = 该项目手动保存的默认分支 → 项目仓库探测的默认分支（`origin/HEAD`）→ 全局默认；在面板点「设为默认分支」只记到当前项目，切换项目不会串。
 - **分支策略可视化配置**：生产基线分支（prod 打包唯一允许的分支）、独立功能分支（仅允许 test 打包）、归档前缀（禁止打包）、磁盘阈值，全部可在配置页直接修改并即时热生效，无需重启。
 - **路径与参数配置**：所有路径与工具链均可在面板可视化修改，保存即写入用户级配置（`~/.release-center-plugin/config.json`），Agent 工具与网页端同步生效。
 - **浏览器网页端（可开关）**：`http://127.0.0.1:18765` 与 DSH 原生面板共用同一套 UI 与后端；`web_enabled` 关闭后仅浏览器不可访问，DSH / 工具 / MCP 一切照常。
@@ -129,7 +130,7 @@ dsh plugin add https://github.com/hulin900901/dsh-release-center
 
 **dsh-release-center** is a local build center for Maven/pnpm projects, shipped as a native DeepSeek Harness plugin. It provides a native panel (packaging workbench, JetBrains-style git workbench, tasks & live logs, visual settings) plus 19 `rc_*` conversational tools, and an optional browser console on `127.0.0.1:18765` that shares the exact same UI as the native panel.
 
-- **Version**: v1.6.0 — the panel ships with one-click **Chinese / English switching** (EN button in the panel header; the choice is remembered per browser).
+- **Version**: v1.7.0 — the panel ships with one-click **Chinese / English switching** (EN button in the panel header; the choice is remembered per browser).
 - **Install**: `dsh plugin add https://github.com/hulin900901/dsh-release-center` (requires Python 3.10+ with fastapi/uvicorn/pydantic; Maven/pnpm for builds)
 - **Highlights**: remote-branch pickers with policy labels, locked-SHA builds (409 on upstream drift), clean-worktree mode, live log streaming, artifact/bundle download, history deletion that always keeps the latest successful build and in-progress tasks, cross-platform command resolution (Windows `.cmd` / `build:win`, POSIX `build`), UTF-8/GBK-safe log decoding, and configurable merge-direction guards driven by branch-policy.json.
 - **Configuration**: everything is editable from the settings tab or via `rc_config_set` / `RC_*` env vars / `~/.release-center-plugin/config.json` — see the configuration table above (keys are identical for all three layers).

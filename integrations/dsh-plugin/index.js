@@ -298,7 +298,7 @@ function createRuntime(rowConfig, gitWorkspace) {
     return result.length ? result : null;
   }
 
-  function buildBody(args, sessionWs) {
+  function buildBody(args, sessionWs, projectDefault) {
     const cfg = resolveEffectiveConfig(rowConfig);
     const ws = resolveWs ? resolveWs() : (args.workspace_dir !== undefined ? args.workspace_dir : (sessionWs || cfg.workspaceDir || ""));
     if (!ws || !dirExists(ws)) {
@@ -316,8 +316,8 @@ function createRuntime(rowConfig, gitWorkspace) {
       environment: args.environment || "test",
       note: args.note || "",
       workspace_dir: ws || "",
-      backend: { enabled: backendEnabled, branch: args.backend_branch || b.branch || cfg.defaultBranch },
-      frontend: { enabled: frontendEnabled, branch: args.frontend_branch || f.branch || cfg.defaultBranch },
+      backend: { enabled: backendEnabled, branch: args.backend_branch || b.branch || projectDefault || cfg.defaultBranch },
+      frontend: { enabled: frontendEnabled, branch: args.frontend_branch || f.branch || projectDefault || cfg.defaultBranch },
     };
     const shaB = args.backend_expected_sha || b.expected_sha;
     const shaF = args.frontend_expected_sha || f.expected_sha;
@@ -417,6 +417,15 @@ function createRuntime(rowConfig, gitWorkspace) {
     } catch { return resp; }
   }
 
+  // Natural default branch of the target project (discovered repo default / per-project saved default).
+  async function projectDefaultBranch(ws, signal) {
+    if (!ws) return "";
+    try {
+      const prof = await api("GET", "/api/workspace/profile", { query: { workspace_dir: ws }, signal });
+      return typeof prof.default_branch === "string" ? prof.default_branch : "";
+    } catch { return ""; }
+  }
+
   // Resolve the calling session's working directory via the host workingDirectory service
   // (same service official tools use): projected host.cwd -> session header.cwd -> ensure().
   async function resolveSessionCwd(exec, signal) {
@@ -468,14 +477,16 @@ function createRuntime(rowConfig, gitWorkspace) {
       case "rc_branches":
         return api("GET", `/api/repos/${encodeURIComponent(args.repo_id || "backend")}/refs`, { query: { workspace_dir: args.workspace_dir !== undefined ? args.workspace_dir : resolveWs() }, signal });
       case "rc_preview": {
-        const wsPrev = args.workspace_dir !== undefined ? args.workspace_dir : (sessionWs || cfg.workspaceDir || "");
-        return withProjectIdentity(wsPrev, await api("POST", "/api/builds/preview", { body: buildBody(args, sessionWs), signal }), signal);
+        const wsPrev = args.workspace_dir !== undefined ? args.workspace_dir : resolveWs();
+        const projDefaultPreview = await projectDefaultBranch(wsPrev, signal);
+        return withProjectIdentity(wsPrev, await api("POST", "/api/builds/preview", { body: buildBody(args, sessionWs, projDefaultPreview), signal }), signal);
       }
       case "rc_build": {
-        const wsBuild = args.workspace_dir !== undefined ? args.workspace_dir : (sessionWs || cfg.workspaceDir || "");
-        const wsBuildFinal = args.workspace_dir !== undefined ? String(args.workspace_dir).trim() : (sessionWs || lastWorkspacePath(cfg) || cfg.workspaceDir || "");
+        const wsBuild = args.workspace_dir !== undefined ? args.workspace_dir : resolveWs();
+        const wsBuildFinal = String(wsBuild || "").trim();
         if (wsBuildFinal && dirExists(wsBuildFinal)) markWorkspaceUsed(cfg, wsBuildFinal);
-        const created = await api("POST", "/api/builds", { body: buildBody(args, sessionWs), signal });
+        const projDefaultBuild = await projectDefaultBranch(wsBuildFinal, signal);
+        const created = await api("POST", "/api/builds", { body: buildBody(args, sessionWs, projDefaultBuild), signal });
         if (args.wait) return withProjectIdentity(wsBuild, await waitTask(created.id, args.wait_timeout_seconds || 600, args.poll_interval_seconds || 5, args.log_tail_chars || 3000, signal), signal);
         return withProjectIdentity(wsBuild, summarizeTask(await api("GET", `/api/builds/${created.id}`, { signal }), 0, signal), signal);
       }
@@ -525,7 +536,13 @@ function createRuntime(rowConfig, gitWorkspace) {
       case "rc_project_repos": {
         const ws = args.workspace_dir !== undefined ? args.workspace_dir : resolveWs();
         const act = args.action || "get";
-        if (act === "save") return api("PUT", "/api/workspace/profile", { body: { workspace_dir: ws, repos: Array.isArray(args.repos) ? args.repos : [] }, signal });
+        if (act === "save") {
+          const body = { workspace_dir: ws };
+          if (Array.isArray(args.repos)) body.repos = args.repos;
+          if (typeof args.default_branch === "string" && args.default_branch.trim()) body.default_branch = args.default_branch.trim();
+          return api("PUT", "/api/workspace/profile", { body, signal });
+        }
+        if (act === "set_default_branch") return api("PUT", "/api/workspace/profile", { body: { workspace_dir: ws, default_branch: String(args.default_branch || "").trim() }, signal });
         if (act === "reset") return api("DELETE", "/api/workspace/profile", { query: { workspace_dir: ws }, signal });
         return api("GET", "/api/workspace/profile", { query: { workspace_dir: ws }, signal });
       }

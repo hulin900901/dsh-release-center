@@ -645,17 +645,24 @@ class WebBridge:
         if "enabled" in f:
             frontend_enabled = bool(f.get("enabled"))
         modules = self.normalize_modules(args.get("backend_modules") if args.get("backend_modules") is not None else b.get("modules"))
+        from . import project_profile
+        global_default = cfg.get("defaultBranch") or ""
+        if str(ws or "").strip():
+            proj_resolved = project_profile.resolve_repos(self.settings, str(ws))
+            proj_default = project_profile.resolve_default_branch(self.settings, str(ws), proj_resolved, global_default) or global_default
+        else:
+            proj_default = global_default
         body = {
             "environment": args.get("environment") or "test",
             "note": args.get("note") or "",
             "workspace_dir": ws or "",
             "backend": {
                 "enabled": backend_enabled,
-                "branch": args.get("backend_branch") or b.get("branch") or cfg.get("defaultBranch"),
+                "branch": args.get("backend_branch") or b.get("branch") or proj_default,
             },
             "frontend": {
                 "enabled": frontend_enabled,
-                "branch": args.get("frontend_branch") or f.get("branch") or cfg.get("defaultBranch"),
+                "branch": args.get("frontend_branch") or f.get("branch") or proj_default,
             },
         }
         sha_b = args.get("backend_expected_sha") or b.get("expected_sha")
@@ -685,17 +692,42 @@ class WebBridge:
             from . import project_profile
             act = str(args.get("action") or "get")
             ws = str(args.get("workspace_dir") or "").strip() or self.settings.default_workspace_dir
+            global_default = self.effective_config().get("defaultBranch") or ""
             if act == "save":
-                payload = project_profile.save_override(self.settings, ws, args.get("repos") if isinstance(args.get("repos"), list) else [])
+                repos = args.get("repos") if isinstance(args.get("repos"), list) else None
+                if repos is None:
+                    repos = project_profile.resolve_repos(self.settings, ws)["repos"]
+                db_arg = args.get("default_branch")
+                if db_arg is not None:
+                    db_arg = str(db_arg).strip()
+                    if db_arg:
+                        from .policies import validate_branch_name
+                        validate_branch_name(db_arg)
+                payload = project_profile.save_override(self.settings, ws, repos or [], default_branch=db_arg)
                 self.db.audit(self.settings.admin_username, "project.repos_save", {"workspace_dir": payload["workspace_dir"], "repos": len(payload["repos"])})
-                return {"ok": True, "source": "override", "workspace_dir": payload["workspace_dir"], "repos": payload["repos"]}
+                resolved = project_profile.resolve_repos(self.settings, ws)
+                return {"ok": True, "source": "override", "workspace_dir": resolved["workspace_dir"], "repos": resolved["repos"],
+                        "default_branch": project_profile.resolve_default_branch(self.settings, ws, resolved, global_default)}
+            if act == "set_default_branch":
+                db_arg = str(args.get("default_branch") or "").strip()
+                if not db_arg:
+                    raise AppError(400, "缺少 default_branch")
+                from .policies import validate_branch_name
+                validate_branch_name(db_arg)
+                resolved = project_profile.resolve_repos(self.settings, ws)
+                payload = project_profile.save_override(self.settings, ws, resolved["repos"] or [], default_branch=db_arg)
+                self.db.audit(self.settings.admin_username, "project.default_branch_save", {"workspace_dir": payload["workspace_dir"], "default_branch": db_arg})
+                resolved = project_profile.resolve_repos(self.settings, ws)
+                return {"ok": True, "source": "override", "workspace_dir": resolved["workspace_dir"], "repos": resolved["repos"], "default_branch": db_arg}
             if act == "reset":
                 removed = project_profile.clear_override(self.settings, ws)
                 resolved = project_profile.resolve_repos(self.settings, ws)
                 self.db.audit(self.settings.admin_username, "project.repos_reset", {"workspace_dir": ws, "removed": removed})
-                return {"ok": True, "removed": removed, "source": resolved["source"], "repos": resolved["repos"]}
+                return {"ok": True, "removed": removed, "source": resolved["source"], "repos": resolved["repos"],
+                        "default_branch": project_profile.resolve_default_branch(self.settings, ws, resolved, global_default)}
             resolved = project_profile.resolve_repos(self.settings, ws)
-            return {"workspace_dir": resolved["workspace_dir"], "source": resolved["source"], "repos": resolved["repos"]}
+            return {"workspace_dir": resolved["workspace_dir"], "source": resolved["source"], "repos": resolved["repos"],
+                    "default_branch": project_profile.resolve_default_branch(self.settings, ws, resolved, global_default)}
         if name == "rc_service_status":
             return self._build_task_line(base_url)
         if name == "rc_repos":
@@ -791,9 +823,18 @@ class WebBridge:
             branch_lists = {"backend": (bb or {}).get("branches", []), "frontend": (fb or {}).get("branches", [])}
         except Exception as exc:
             branch_lists["error"] = str(exc)
+        from . import project_profile
+        prof_resolved = project_profile.resolve_repos(self.settings, ws_dir or "")
+        profile = {
+            "workspace_dir": prof_resolved["workspace_dir"],
+            "source": prof_resolved["source"],
+            "repos": prof_resolved["repos"],
+            "default_branch": project_profile.resolve_default_branch(self.settings, ws_dir or "", prof_resolved, (cfg_info.get("effective", {}) or {}).get("defaultBranch") or ""),
+        }
         return {
             "config": cfg_info,
             "repos": repos,
+            "profile": profile,
             "service": service,
             "workspace": ws_inspect,
             "branches": branch_lists,

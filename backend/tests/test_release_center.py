@@ -16,6 +16,7 @@ from app.git_service import GitService
 from app.main import create_app
 from app.planner import BuildPlanner
 from app.policies import PolicyService, validate_branch_name
+from app import project_profile
 from app.schemas import BuildRequest
 
 
@@ -788,3 +789,40 @@ def test_policy_get_put_and_hot_reload(tmp_path: Path):
 
         rejected = client.put("/api/policy", json={"policy": {"productionBranch": "bad branch!"}}, headers=csrf)
         assert rejected.status_code == 400
+
+
+def test_project_default_branch_follows_workspace(tmp_path: Path):
+    def make_repo(dir_path: Path, branch: str, marker: str):
+        dir_path.mkdir(parents=True)
+        run(["git", "init", "-b", branch, str(dir_path)])
+        run(["git", "config", "user.email", "t@e.com"], dir_path)
+        run(["git", "config", "user.name", "T"], dir_path)
+        (dir_path / marker).write_text("x", encoding="utf-8")
+        run(["git", "add", "."], dir_path)
+        run(["git", "commit", "-m", "init"], dir_path)
+
+    ws = tmp_path / "project-a"
+    ws.mkdir()
+    backend = ws / "server"
+    make_repo(backend, "trunk", "pom.xml")
+    run(["git", "remote", "add", "origin", "ssh://git@example.com/team/server.git"], backend)
+    run(["git", "update-ref", "refs/remotes/origin/trunk", "HEAD"], backend)
+    run(["git", "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/trunk"], backend)
+
+    settings = settings_for(tmp_path)
+    resolved = project_profile.resolve_repos(settings, str(ws))
+    assert resolved["source"] == "discovered"
+    assert project_profile.resolve_default_branch(settings, str(ws), resolved, "main-dev") == "trunk"
+
+    project_profile.save_override(settings, str(ws), resolved["repos"], default_branch="feature/x")
+    assert project_profile.resolve_default_branch(settings, str(ws), None, "main-dev") == "feature/x"
+
+    other = tmp_path / "project-b"
+    other.mkdir()
+    assert project_profile.resolve_default_branch(settings, str(other), None, "global-default") == "global-default"
+
+    fe = tmp_path / "project-fe"
+    fe.mkdir()
+    make_repo(fe / "web", "develop", "package.json")
+    fe_res = project_profile.resolve_repos(settings, str(fe))
+    assert project_profile.resolve_default_branch(settings, str(fe), fe_res, "main-dev") == "develop"

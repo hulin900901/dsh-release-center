@@ -30,7 +30,7 @@ from .planner import BuildPlanner
 from . import project_profile
 from .policies import PolicyService, normalize_policy
 from .schemas import BuildRequest, OpenArtifactRequest
-from .web_bridge import plugin_config_path, register_web_bridge
+from .web_bridge import plugin_config_path, read_user_config_file, register_web_bridge
 
 logger = logging.getLogger("release-center")
 
@@ -113,7 +113,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         except Exception as exc:
             logger.warning("Initial repository sync failed for %s: %s", repo_id, exc)
 
-    app = FastAPI(title="前后端系统构建中心", version="1.6.0", lifespan=lifespan)
+    app = FastAPI(title="前后端系统构建中心", version="1.7.0", lifespan=lifespan)
     app.state.settings = settings
     app.state.db = db
     app.state.git = git
@@ -162,32 +162,53 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
     def workspace_inspect(path: str):
         return inspect_workspace(path, settings.effective_project_dir_names)
 
-    @app.get("/api/workspace/profile")
-    def workspace_profile(workspace_dir: str = ""):
-        ws = (workspace_dir or "").strip() or settings.default_workspace_dir
+    def _global_default_branch() -> str:
+        return str(read_user_config_file().get("default_branch") or "")
+
+    def _workspace_profile_payload(ws: str) -> dict:
         resolved = project_profile.resolve_repos(settings, ws)
         return {
             "workspace_dir": resolved["workspace_dir"],
             "source": resolved["source"],
             "repos": resolved["repos"],
+            "default_branch": project_profile.resolve_default_branch(settings, ws, resolved, _global_default_branch()),
         }
+
+    @app.get("/api/workspace/profile")
+    def workspace_profile(workspace_dir: str = ""):
+        ws = (workspace_dir or "").strip() or settings.default_workspace_dir
+        return _workspace_profile_payload(ws)
 
     @app.put("/api/workspace/profile")
     def save_workspace_profile(request: Request, body: dict):
-        if not isinstance(body, dict) or not isinstance(body.get("repos"), list):
+        if not isinstance(body, dict):
+            raise AppError(400, "请求体必须是 JSON 对象")
+        ws = (body.get("workspace_dir") or "").strip() or settings.default_workspace_dir
+        repos = body.get("repos")
+        if repos is None:
+            repos = project_profile.resolve_repos(settings, ws)["repos"]
+        if not isinstance(repos, list) or not repos:
             raise AppError(400, "repos 必须是非空数组")
-        ws = (body.get("workspace_dir") or "").strip()
-        payload = project_profile.save_override(settings, ws, body["repos"])
+        db_val = body.get("default_branch")
+        if db_val is not None:
+            db_val = str(db_val).strip()
+            if db_val:
+                from .policies import validate_branch_name
+                validate_branch_name(db_val)
+        payload = project_profile.save_override(settings, ws, repos, default_branch=db_val)
         db.audit(request.state.username, "project.repos_save", {"workspace_dir": payload["workspace_dir"], "repos": len(payload["repos"])})
-        return {"ok": True, "source": "override", "workspace_dir": payload["workspace_dir"], "repos": payload["repos"]}
+        out = _workspace_profile_payload(ws)
+        out.update({"ok": True, "source": "override", "workspace_dir": payload["workspace_dir"], "repos": payload["repos"]})
+        return out
 
     @app.delete("/api/workspace/profile")
     def reset_workspace_profile(request: Request, workspace_dir: str = ""):
         ws = (workspace_dir or "").strip() or settings.default_workspace_dir
         removed = project_profile.clear_override(settings, ws)
-        resolved = project_profile.resolve_repos(settings, ws)
         db.audit(request.state.username, "project.repos_reset", {"workspace_dir": ws, "removed": removed})
-        return {"ok": True, "removed": removed, "source": resolved["source"], "repos": resolved["repos"]}
+        out = _workspace_profile_payload(ws)
+        out.update({"ok": True, "removed": removed})
+        return out
 
     @app.get("/api/repos")
     def list_repos():

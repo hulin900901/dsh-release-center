@@ -545,7 +545,7 @@
   },
   {
     "name": "rc_project_repos",
-    "description": "查看/保存当前项目（工作区）的仓库信息：按工作区自动检索 git 仓库（默认优先取当前会话工作目录，其次上一次使用/默认工作区）（pom.xml→后端、package.json→前端）、远程地址、默认分支与 Maven 模块；用户修改仅对当前项目生效（按工作区记忆），切换项目自动重新检索。action: get=查询, save=保存修改(需 repos), reset=清除本项目修改恢复自动检索。",
+    "description": "查看/保存当前项目（工作区）的仓库信息与默认打包分支：按工作区自动检索 git 仓库（默认优先取当前会话工作目录，其次上一次使用/默认工作区）（pom.xml→后端、package.json→前端）、远程地址、默认分支与 Maven 模块；用户修改仅对当前项目生效（按工作区记忆），切换项目自动重新检索。默认分支按「项目保存值 → 仓库探测默认分支（origin/HEAD）→ 全局默认」解析并随项目切换。action: get=查询, save=保存仓库修改(需 repos，可附 default_branch), set_default_branch=仅保存当前项目默认分支, reset=清除本项目修改恢复自动检索。",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -554,6 +554,7 @@
           "enum": [
             "get",
             "save",
+            "set_default_branch",
             "reset"
           ],
           "description": "操作类型，默认 get"
@@ -569,6 +570,10 @@
             "additionalProperties": true
           },
           "description": "save 时：完整仓库信息数组（每项含 id/dirName/url/defaultBranch/modules）"
+        },
+        "default_branch": {
+          "type": "string",
+          "description": "当前项目的默认打包分支（仅当前项目生效）；save 或 set_default_branch 时使用"
         }
       },
       "additionalProperties": false
