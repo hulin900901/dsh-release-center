@@ -112,7 +112,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         except Exception as exc:
             logger.warning("Initial repository sync failed for %s: %s", repo_id, exc)
 
-    app = FastAPI(title="前后端系统构建中心", version="1.1.0", lifespan=lifespan)
+    app = FastAPI(title="前后端系统构建中心", version="1.2.0", lifespan=lifespan)
     app.state.settings = settings
     app.state.db = db
     app.state.git = git

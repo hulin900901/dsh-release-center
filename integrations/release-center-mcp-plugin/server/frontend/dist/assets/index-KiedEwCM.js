@@ -50,6 +50,14 @@ window.__ModuleLoader__.load({
 
     const API_BASE = (typeof document !== "undefined" && document.baseURI ? new URL("dsh-release-center/api", document.baseURI).href : "/dsh-release-center/api").replace(/\\/+$/, "");
     const CSS = [
+      ".rc-tasks-grid { align-items:stretch; }",
+      ".rc-tasks-grid > .rc-card { display:flex; flex-direction:column; min-height:0; height:calc(100vh - 215px); max-height:1100px; min-height:520px; }",
+      ".rc-tasks-grid > .rc-card > .rc-card-head { flex-shrink:0; }",
+      ".rc-task-history-scroll { flex:1 1 auto; min-height:0; max-height:none; }",
+      ".rc-task-arts { flex-shrink:0; max-height:230px; overflow-y:auto; border-top:1px solid var(--dsw-alias-border-l2); margin-top:10px; padding-top:10px; scrollbar-width:thin; }",
+      ".rc-task-log-term { flex:1 1 auto; min-height:0; height:auto !important; max-height:none; }",
+      ".rc-git-col-log .rc-git-scroll { min-height:0; max-height:calc(100vh - 430px); }",
+      "@media (max-width:1100px) { .rc-tasks-grid { grid-template-columns:1fr; } .rc-tasks-grid > .rc-card { height:auto; max-height:none; min-height:0; } .rc-git-col-log .rc-git-scroll { max-height:60vh; } }",
       '.rc-root { display:flex; flex-direction:column; height:100%; background:var(--dsw-alias-bg-base); color:var(--dsw-alias-label-primary); font-family:inherit; font-size:13px; overflow:hidden; }',
       '.rc-scroll { scrollbar-width:thin; scrollbar-color:var(--dsw-alias-border-l2) transparent; }',
       '.rc-scroll::-webkit-scrollbar { width:8px; height:8px; }',
@@ -274,6 +282,8 @@ window.__ModuleLoader__.load({
       ".rc-stat-label { font-size:11.5px; font-weight:600; color:var(--dsw-alias-label-secondary); letter-spacing:.3px; }",
       ".rc-stat-value { margin-top:5px; font-size:17px; font-weight:720; line-height:1.25; color:var(--dsw-alias-label-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }",
       ".rc-stat-hint { margin-top:5px; font-size:11px; color:var(--dsw-alias-label-tertiary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }",
+      ".rc-tasks-grid { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) !important; }",
+      "@media (max-width:1100px) { .rc-tasks-grid { grid-template-columns:1fr !important; } }",
       "@media (max-width: 780px) { .rc-stats { grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; } .rc-stat { padding:14px; } }",
       "/* ===== Richer color palette & accents ===== */",
       ".rc-root { --rc-hue-violet:#7c5cf0; --rc-hue-blue:#2f7fd6; --rc-hue-amber:#d98a1f; --rc-hue-pink:#d64f8e; --rc-hue-cyan:#0e9bb5; }",
@@ -2303,6 +2313,24 @@ window.__ModuleLoader__.load({
                       );
                     })
                   )
+                ,
+
+              detail && detail.artifacts && detail.artifacts.length > 0 && h("div", { className: "rc-task-arts" },
+                  h("div", { className: "rc-label" }, tRc("构建产物（") + detail.artifacts.length + "）"),
+                  detail.artifacts.map((a, i) => h("div", { key: i, style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "8px 10px", borderRadius: 9, background: "var(--dsw-alias-bg-layer-2)", marginBottom: 6 } },
+                    h("div", { style: { display: "flex", alignItems: "center", gap: 10, minWidth: 0 } },
+                      h("span", { className: "rc-icon-box", style: { width: 26, height: 26 } }, h(Icon, { name: "package", size: 14 })),
+                      h("div", { style: { minWidth: 0 } },
+                        h("div", { style: { fontSize: 12, fontWeight: 600 } }, a.name, h("span", { style: { fontWeight: 400, color: "var(--dsw-alias-label-secondary)", marginLeft: 8 } }, fmtSize(a.size))),
+                        h("div", { style: { fontSize: 11, color: "var(--dsw-alias-label-tertiary)", wordBreak: "break-all" } }, a.path)
+                      )
+                    ),
+                    h("div", { style: { display: "flex", alignItems: "center", gap: 6, flexShrink: 0 } },
+                      a.id && backendBase && h("a", { className: "rc-btn rc-btn-sm", href: backendBase + "/api/artifacts/" + a.id + "/download", style: { textDecoration: "none" }, title: tRc("在浏览器中下载该物料") }, h(Icon, { name: "download", size: 11 }), tRc("下载")),
+                      h("button", { className: "rc-btn rc-btn-sm", onClick: async () => { const ok = await copyText(a.path); setBanner(ok ? { type: "ok", text: tRc("已复制产物路径：") + a.path } : { type: "warn", text: tRc("复制失败，请手动选中路径复制") }); } }, h(Icon, { name: "copy", size: 11 }), tRc("复制"))
+                    )
+                  ))
+                )
               ),
 
               h("div", { className: "rc-card", style: { marginBottom: 0 } },
@@ -2326,24 +2354,8 @@ window.__ModuleLoader__.load({
                 isActiveDetail && h("div", { className: "rc-progress", style: { marginBottom: 12 } }, h("div", { className: "rc-progress-bar" })),
                 detail && detail.error && h("div", { className: "rc-banner rc-banner-err" }, h("span", null, tRc("失败原因：") + detail.error)),
                 logErr && h("div", { style: { fontSize: 11.5, color: T.warn, marginBottom: 6 } }, logErr),
-                selectedId ? h("div", { className: "rc-term-body rc-scroll", ref: logBoxRef, onScroll: e => { const el = e.currentTarget; autoScrollRef.current = (el.scrollHeight - el.scrollTop - el.clientHeight) < 40; } }, logText || tRc("正在加载日志…")) : h("div", { style: { padding: 40, textAlign: "center", color: "var(--dsw-alias-label-tertiary)" } }, tRc("请选择左侧任务查看日志与产物")),
-                detail && detail.artifacts && detail.artifacts.length > 0 && h("div", { style: { marginTop: 14 } },
-                  h("div", { className: "rc-label" }, tRc("构建产物（") + detail.artifacts.length + "）"),
-                  detail.artifacts.map((a, i) => h("div", { key: i, style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "8px 10px", borderRadius: 9, background: "var(--dsw-alias-bg-layer-2)", marginBottom: 6 } },
-                    h("div", { style: { display: "flex", alignItems: "center", gap: 10, minWidth: 0 } },
-                      h("span", { className: "rc-icon-box", style: { width: 26, height: 26 } }, h(Icon, { name: "package", size: 14 })),
-                      h("div", { style: { minWidth: 0 } },
-                        h("div", { style: { fontSize: 12, fontWeight: 600 } }, a.name, h("span", { style: { fontWeight: 400, color: "var(--dsw-alias-label-secondary)", marginLeft: 8 } }, fmtSize(a.size))),
-                        h("div", { style: { fontSize: 11, color: "var(--dsw-alias-label-tertiary)", wordBreak: "break-all" } }, a.path)
-                      )
-                    ),
-                    h("div", { style: { display: "flex", alignItems: "center", gap: 6, flexShrink: 0 } },
-                      a.id && backendBase && h("a", { className: "rc-btn rc-btn-sm", href: backendBase + "/api/artifacts/" + a.id + "/download", style: { textDecoration: "none" }, title: tRc("在浏览器中下载该物料") }, h(Icon, { name: "download", size: 11 }), tRc("下载")),
-                      h("button", { className: "rc-btn rc-btn-sm", onClick: async () => { const ok = await copyText(a.path); setBanner(ok ? { type: "ok", text: tRc("已复制产物路径：") + a.path } : { type: "warn", text: tRc("复制失败，请手动选中路径复制") }); } }, h(Icon, { name: "copy", size: 11 }), tRc("复制"))
-                    )
-                  ))
-                )
-              )
+                selectedId ? h("div", { className: "rc-term-body rc-scroll rc-task-log-term", ref: logBoxRef, onScroll: e => { const el = e.currentTarget; autoScrollRef.current = (el.scrollHeight - el.scrollTop - el.clientHeight) < 40; } }, logText || tRc("正在加载日志…")) : h("div", { style: { padding: 40, textAlign: "center", color: "var(--dsw-alias-label-tertiary)" } }, tRc("请选择左侧任务查看日志与产物"))
+              ),
             ),
 
             tab === "config" && h(ConfigPanel, {
