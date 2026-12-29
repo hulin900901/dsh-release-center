@@ -400,6 +400,20 @@ function createRuntime(rowConfig, gitWorkspace) {
     return readJsonSafe(userConfigPath(), {});
   }
 
+  // Attach the resolved project identity to build results so the caller can verify
+  // the build targets the intended project before proceeding.
+  async function withProjectIdentity(ws, resp, signal) {
+    try {
+      const prof = await api("GET", "/api/workspace/profile", { query: { workspace_dir: ws || "" }, signal });
+      return { ...resp, project: {
+        workspace_dir: prof.workspace_dir,
+        source: prof.source,
+        repos: (prof.repos || []).map((r) => ({ id: r.id, dirName: r.dirName, url: r.url })),
+        reminder: "打包前请核对 project.workspace_dir 与 repos 是否为目标项目；不一致请取消并用正确的 workspace_dir 重试",
+      } };
+    } catch { return resp; }
+  }
+
   async function executeTool(name, args = {}, exec = {}) {
     const signal = exec.signal;
     // Prefer the current DSH session working directory (per-project), falling back to configured default.
@@ -430,12 +444,15 @@ function createRuntime(rowConfig, gitWorkspace) {
       }
       case "rc_branches":
         return api("GET", `/api/repos/${encodeURIComponent(args.repo_id || "backend")}/refs`, { query: { workspace_dir: args.workspace_dir !== undefined ? args.workspace_dir : (sessionWs || cfg.workspaceDir || "") }, signal });
-      case "rc_preview":
-        return api("POST", "/api/builds/preview", { body: buildBody(args, sessionWs), signal });
+      case "rc_preview": {
+        const wsPrev = args.workspace_dir !== undefined ? args.workspace_dir : (sessionWs || cfg.workspaceDir || "");
+        return withProjectIdentity(wsPrev, await api("POST", "/api/builds/preview", { body: buildBody(args, sessionWs), signal }), signal);
+      }
       case "rc_build": {
+        const wsBuild = args.workspace_dir !== undefined ? args.workspace_dir : (sessionWs || cfg.workspaceDir || "");
         const created = await api("POST", "/api/builds", { body: buildBody(args, sessionWs), signal });
-        if (args.wait) return waitTask(created.id, args.wait_timeout_seconds || 600, args.poll_interval_seconds || 5, args.log_tail_chars || 3000, signal);
-        return summarizeTask(await api("GET", `/api/builds/${created.id}`, { signal }), 0, signal);
+        if (args.wait) return withProjectIdentity(wsBuild, await waitTask(created.id, args.wait_timeout_seconds || 600, args.poll_interval_seconds || 5, args.log_tail_chars || 3000, signal), signal);
+        return withProjectIdentity(wsBuild, summarizeTask(await api("GET", `/api/builds/${created.id}`, { signal }), 0, signal), signal);
       }
       case "rc_wait":
         return waitTask(args.task_id, args.timeout_seconds || 45, args.poll_interval_seconds || 4, args.log_tail_chars || 3000, signal);

@@ -219,7 +219,7 @@
   },
   {
     "name": "rc_preview",
-    "description": "预演构建（不执行 Maven/pnpm）：返回计划、锁定 commit SHA 与完整命令行预览。打包前建议先预览确认分支与命令。",
+    "description": "预演构建（不执行 Maven/pnpm）：返回计划、锁定 commit SHA 与完整命令行预览，以及 project 字段（实际生效的工作区与仓库）。必须在预演后核对 project.workspace_dir 与 repos 是否为目标项目，不一致时改用正确的 workspace_dir 重试。",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -276,7 +276,7 @@
   },
   {
     "name": "rc_build",
-    "description": "创建异步构建任务。默认立即返回 task_id（不阻塞），随后用 rc_wait / rc_build_status / rc_logs 查询。注意：本地模式下若目标分支等于当前分支，会包含本地未提交改动；切分支时若有未提交改动会保护现场并报错（409）。归档分支与策略禁止分支会被拒绝。",
+    "description": "创建异步构建任务。返回结果带 project 字段（实际生效的工作区与仓库），请核对是否为目标项目。默认立即返回 task_id（不阻塞），随后用 rc_wait / rc_build_status / rc_logs 查询。注意：本地模式下若目标分支等于当前分支，会包含本地未提交改动；切分支时若有未提交改动会保护现场并报错（409）。归档分支与策略禁止分支会被拒绝。",
     "inputSchema": {
       "type": "object",
       "properties": {
