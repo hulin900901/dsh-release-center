@@ -440,7 +440,7 @@ function createRuntime(rowConfig, gitWorkspace) {
     // Never silently build against a missing directory — fail with guidance instead.
     const resolveWs = () => {
       if (args.workspace_dir !== undefined && String(args.workspace_dir).trim()) return String(args.workspace_dir).trim();
-      if (sessionWs && dirExists(sessionWs)) return sessionWs;
+      if (sessionWs && dirExists(sessionWs)) { markWorkspaceUsed(cfg, sessionWs); return sessionWs; }
       const last = lastWorkspacePath(cfg);
       if (last && dirExists(last)) return last;
       if (cfg.workspaceDir && dirExists(cfg.workspaceDir)) return cfg.workspaceDir;
