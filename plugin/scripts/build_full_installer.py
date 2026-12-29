@@ -12,7 +12,7 @@ import zipfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 
 BAT_INSTALL = """@echo off
 chcp 65001 >nul
@@ -59,7 +59,7 @@ if [ -z "$PY" ]; then echo "Python 3 not found." >&2; exit 1; fi
 exec "$PY" "$DIR/installer/install.py" --uninstall --target all --yes "$@"
 """
 
-README_MD = """# Release Center（前后端系统构建与 Git 工作台）完整安装包 v1.3.0
+README_MD = """# Release Center（前后端系统构建与 Git 工作台）完整安装包 v1.4.0
 
 本安装包适用于 **DSH、Zcode、Codex**，支持 **Windows / macOS / Linux**。所有操作都能在插件内或对话中完成；也可以打开浏览器网页端 `http://127.0.0.1:18765`（默认开启，可手动关闭）使用与 DSH「打包中心」相同的完整面板。默认内部通信端口为 **18765**（绑定 `127.0.0.1`）。
 
@@ -190,8 +190,8 @@ def build_full_installer() -> Path:
 def main() -> None:
     subprocess.run([sys.executable, str(REPO / "plugin" / "scripts" / "build_packages.py")], cwd=str(REPO), check=True)
     dist = REPO / "dist"
-    legacy_dsh = dist / "release-center-dsh-plugin-1.3.0.zip"
-    legacy_mcp = dist / "release-center-mcp-plugin-1.3.0.zip"
+    legacy_dsh = dist / "release-center-dsh-plugin-1.4.0.zip"
+    legacy_mcp = dist / "release-center-mcp-plugin-1.4.0.zip"
     ver_dsh = dist / f"release-center-dsh-plugin-v{VERSION}.zip"
     ver_mcp = dist / f"release-center-mcp-plugin-v{VERSION}.zip"
     shutil.copy2(legacy_dsh, ver_dsh)

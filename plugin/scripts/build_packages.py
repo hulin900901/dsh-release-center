@@ -15,7 +15,7 @@ import zipfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 
 USER_CONFIG_FIELDS = {
     "python_bin": {"type": "string", "default": "python", "title": "Python executable", "description": "Python 3 command or absolute path with fastapi, uvicorn, pydantic installed (macOS/Linux often python3)."},

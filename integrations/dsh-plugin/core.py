@@ -132,7 +132,7 @@ def resolve_config(overrides: dict | None = None) -> dict:
         "java_home": os.environ.get("JAVA_HOME", ""),
         "use_maven_settings": True,
         "maven_test_skip": True,
-        "web_enabled": True,
+        "web_enabled": False,
         "frontend_pm": "auto",
         "frontend_build_script": "",
         "frontend_prod_script": "",
@@ -169,7 +169,7 @@ def resolve_config(overrides: dict | None = None) -> dict:
     cfg["port"] = int(cfg["port"])
     cfg["use_maven_settings"] = _parse_bool(cfg["use_maven_settings"], True)
     cfg["maven_test_skip"] = _parse_bool(cfg["maven_test_skip"], True)
-    cfg["web_enabled"] = _parse_bool(cfg["web_enabled"], True)
+    cfg["web_enabled"] = _parse_bool(cfg["web_enabled"], False)
     cfg["maven_extra_args"] = _parse_extra_args(cfg["maven_extra_args"])
     cfg["config_dir"] = str(Path(str(cfg["config_dir"] or (Path(cfg["repo_dir"]) / "config"))).expanduser().resolve())
     cfg["static_dir"] = str(Path(str(cfg["static_dir"] or (Path(cfg["repo_dir"]) / "frontend" / "dist"))).expanduser().resolve())
@@ -499,7 +499,7 @@ def save_user_config_values(values: dict) -> dict:
     _apply_saved_config_env(clean)
     new_cfg = resolve_config()
     changed_port = (old_cfg.get("port") != new_cfg.get("port")) or (old_cfg.get("host") != new_cfg.get("host"))
-    changed_backend = any(old_cfg.get(k) != new_cfg.get(k) for k in BACKEND_ENV_KEYS)
+    changed_backend = any(old_cfg.get(k) != new_cfg.get(k) for k in BACKEND_ENV_KEYS) or (old_cfg.get("web_enabled") != new_cfg.get("web_enabled"))
     restarted = False
     restart_note = ""
     if changed_backend or changed_port:
